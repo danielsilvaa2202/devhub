@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DevHub - Premium Tester Central</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;700&display=swap');
+
+        :root {
+            --bg-main: #0f172a;
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --bg-glass-inner: rgba(0, 0, 0, 0.3);
+            --bg-input: rgba(0, 0, 0, 0.4);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-input: #e2e8f0;
+            --orb-opacity: 0.5;
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --primary-glow: rgba(139, 92, 246, 0.4);
+            --primary-bg: rgba(139, 92, 246, 0.15);
+        }
+
+        [data-theme="light"] {
+            --bg-main: #f8fafc;
+            --bg-glass: rgba(255, 255, 255, 0.8);
+            --bg-glass-inner: rgba(255, 255, 255, 0.9);
+            --bg-input: #f1f5f9;
+            --border-glass: rgba(0, 0, 0, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-input: #1e293b;
+            --orb-opacity: 0.15;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            transition: background-color 0.4s ease, color 0.4s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-code { font-family: 'Fira Code', monospace; }
+
+        .text-main-color { color: var(--text-main) !important; }
+        .text-primary { color: var(--primary) !important; }
+        .bg-primary { background-color: var(--primary) !important; }
+        .bg-primary-soft { background-color: var(--primary-bg) !important; }
+        .border-primary { border-color: var(--primary) !important; }
+        .shadow-primary { box-shadow: 0 0 20px var(--primary-glow) !important; }
+        .hover-bg-primary:hover { background-color: var(--primary-hover) !important; }
+        .hover-text-primary:hover { color: var(--primary) !important; }
+        .hover-border-primary:hover { border-color: var(--primary) !important; }
+
+        .text-zen { color: #34d399; }
+        [data-theme="light"] .text-zen { color: #047857; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-glass); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+        
+        .glass-panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            transition: all 0.4s ease;
+        }
+
+        .glass-inner {
+            background: var(--bg-glass-inner);
+            border-radius: 16px;
+            border: 1px solid var(--border-glass);
+            transition: all 0.4s ease;
+        }
+
+        .glass-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-glass);
+            color: var(--text-input);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 12px;
+        }
+        
+        .glass-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .mac-dots { display: flex; gap: 6px; }
+        .mac-dots span { width: 10px; height: 10px; border-radius: 50%; }
+        .mac-dots span:nth-child(1) { background-color: #ff5f56; }
+        .mac-dots span:nth-child(2) { background-color: #ffbd2e; }
+        .mac-dots span:nth-child(3) { background-color: #27c93f; }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: var(--orb-opacity);
+            animation: float 12s infinite ease-in-out alternate;
+            transition: opacity 0.4s ease, background-color 0.4s ease;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -60px) scale(1.15); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(15px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-section { animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        .nav-btn.active:not(#nav-pause-menu) {
+            background-color: var(--primary-bg);
+            color: var(--text-main) !important;
+            border: 1px solid var(--primary-glow);
+            transform: scale(1.02);
+        }
+
+        .nav-btn.active:not(#nav-pause-menu) i {
+            color: var(--primary) !important;
+        }
+
+        #nav-pause-menu.active {
+            transform: scale(1.02);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        @keyframes zenBreathe {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.3); opacity: 0.6; }
+        }
+        .animate-breathe { animation: zenBreathe 8s ease-in-out infinite; }
+        
+        @keyframes zenFloat {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-30px, 40px); }
+        }
+        .animate-zen-float { animation: zenFloat 15s ease-in-out infinite; }
+
+        mark {
+            background-color: var(--primary-glow);
+            color: inherit;
+            border-radius: 4px;
+            padding: 0 2px;
+            box-shadow: 0 0 5px var(--primary-glow);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden relative">
+
+    <div id="pause-overlay" class="fixed inset-0 z-[100] hidden bg-[#020617] overflow-hidden transition-opacity duration-1000 opacity-0">
+        <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+            <div class="absolute w-[80vw] md:w-[60vw] h-[80vw] md:h-[60vw] bg-emerald-500 rounded-full blur-[100px] md:blur-[120px] top-[-20%] left-[-10%] animate-breathe mix-blend-screen"></div>
+            <div class="absolute w-[70vw] md:w-[50vw] h-[70vw] md:h-[50vw] bg-teal-600 rounded-full blur-[90px] md:blur-[100px] bottom-[-10%] right-[-10%] animate-zen-float mix-blend-screen" style="animation-delay: -3s;"></div>
+            <div class="absolute w-[60vw] md:w-[40vw] h-[60vw] md:h-[40vw] bg-blue-600 rounded-full blur-[110px] md:blur-[130px] top-[30%] left-[30%] animate-breathe mix-blend-screen" style="animation-delay: -5s;"></div>
+        </div>
+        
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-[30px] md:backdrop-blur-[50px] z-10 pointer-events-none"></div>
+
+        <div class="relative z-20 w-full h-full flex flex-col items-center justify-center px-4">
+            <i class="ph ph-flower-lotus text-4xl md:text-5xl text-emerald-300/80 mb-8 animate-pulse"></i>
+            
+            <div class="relative flex items-center justify-center w-64 h-64 md:w-80 md:h-80 mb-8">
+                <svg class="absolute inset-0 w-full h-full transform -rotate-90 z-0" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="transparent" stroke="rgba(255,255,255,0.05)" stroke-width="1"></circle>
+                    <circle id="pause-ring" cx="50" cy="50" r="48" fill="transparent" stroke="url(#zenGradient)" stroke-width="1.5" stroke-dasharray="301.59" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-1000 ease-linear"></circle>
+                    <defs>
+                        <linearGradient id="zenGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#34d399" />
+                            <stop offset="100%" stop-color="#3b82f6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                
+                <div class="absolute inset-0 flex items-center justify-center z-10">
+                    <h1 id="pause-time" class="font-code text-6xl md:text-7xl font-light text-white tracking-tighter drop-shadow-[0_0_20px_rgba(255,255,255,0.3)] m-0 p-0 leading-none flex items-center justify-center w-full h-full text-center">05:00</h1>
+                </div>
+            </div>
+            
+            <div class="h-20 flex items-center justify-center text-center px-4 w-full">
+                <p id="pause-quote" class="text-lg md:text-2xl font-light text-white/90 italic transition-opacity duration-1000 opacity-0 tracking-wide">Respire fundo...</p>
+            </div>
+
+            <button onclick="stopPause()" class="mt-8 md:mt-12 bg-white/5 hover:bg-white/10 border border-white/20 text-white/80 hover:text-white px-6 md:px-8 py-3 rounded-full font-medium text-xs md:text-sm tracking-[0.2em] uppercase transition-all backdrop-blur-md hover:border-white/40">
+                Encerrar Pausa
+            </button>
+        </div>
+    </div>
+
+    <div id="orb-1" class="bg-orb w-[15rem] md:w-[25rem] h-[15rem] md:h-[25rem] top-[-5%] left-[-5%] bg-primary"></div>
+    <div id="orb-2" class="bg-orb w-[20rem] md:w-[30rem] h-[20rem] md:h-[30rem] bottom-[-10%] right-[-5%] bg-primary" style="animation-delay: -5s"></div>
+    <div id="orb-3" class="bg-orb w-60 md:w-80 h-60 md:h-80 top-[30%] left-[30%] opacity-20 bg-primary" style="animation-delay: -2s"></div>
+
+    <div id="toast" class="fixed top-5 right-5 glass-panel !rounded-xl px-5 py-3 hidden z-[150] border-l-4 border-primary items-center gap-3 shadow-primary max-w-[90vw]">
+        <i class="ph ph-check-circle text-primary text-xl"></i>
+        <span id="toast-msg" class="font-medium text-sm text-main break-words">Ação realizada!</span>
+    </div>
+
+    <div class="flex h-full w-full max-w-[1600px] mx-auto p-2 md:p-4 gap-0 md:gap-5 relative z-10">
+        
+        <div id="mobile-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+
+        <aside id="sidebar" class="w-[280px] sm:w-[320px] lg:w-[280px] glass-panel fixed lg:static z-50 h-[calc(100vh-1rem)] lg:h-full flex flex-col transform -translate-x-[110%] lg:translate-x-0 transition-transform duration-300 m-2 lg:m-0 left-0 top-0">
+            <div class="p-6 border-b border-glass flex flex-col gap-5">
+                <div class="flex justify-between items-start">
+                    
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="showSection('home', document.getElementById('nav-home'))">
+                        <img src="logo.png" alt="Logo DevHub" class="w-9 h-9 rounded-lg shadow-primary object-contain transition-transform hover:scale-105 bg-white/10 p-1">
+                        
+                        <div>
+                            <h1 class="text-xl font-bold tracking-wide">Dev<span class="text-primary transition-colors">Hub</span></h1>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleTheme()" class="p-2 rounded-lg glass-inner hover:bg-[var(--border-glass)] transition flex-shrink-0" title="Mudar Tema">
+                            <i id="theme-icon" class="ph ph-moon text-lg text-primary"></i>
+                        </button>
+                        <button onclick="toggleSidebar()" class="p-2 rounded-lg glass-inner hover:bg-[var(--border-glass)] transition flex-shrink-0 lg:hidden">
+                            <i class="ph ph-x text-lg text-red-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[9px] uppercase font-bold text-muted tracking-widest mb-2">Color Studio (Tema)</p>
+                    <div class="flex gap-1.5 justify-between">
+                        <button onclick="changeColor('#8b5cf6', 'rgba(139, 92, 246, 0.4)')" class="w-6 h-6 rounded-full bg-[#8b5cf6] border border-transparent hover:scale-110 transition shadow-[0_0_8px_rgba(139,92,246,0.6)]"></button>
+                        <button onclick="changeColor('#ec4899', 'rgba(236, 72, 153, 0.4)')" class="w-6 h-6 rounded-full bg-[#ec4899] border border-transparent hover:scale-110 transition shadow-[0_0_8px_rgba(236,72,153,0.6)]"></button>
+                        <button onclick="changeColor('#3b82f6', 'rgba(59, 130, 246, 0.4)')" class="w-6 h-6 rounded-full bg-[#3b82f6] border border-transparent hover:scale-110 transition shadow-[0_0_8px_rgba(59,130,246,0.6)]"></button>
+                        <button onclick="changeColor('#10b981', 'rgba(16, 185, 129, 0.4)')" class="w-6 h-6 rounded-full bg-[#10b981] border border-transparent hover:scale-110 transition shadow-[0_0_8px_rgba(16,185,129,0.6)]"></button>
+                        <button onclick="changeColor('#eab308', 'rgba(234, 179, 8, 0.4)')" class="w-6 h-6 rounded-full bg-[#eab308] border border-transparent hover:scale-110 transition shadow-[0_0_8px_rgba(234,179,8,0.6)]"></button>
+                        <button onclick="changeColor('#f97316', 'rgba(249, 115, 22, 0.4)')" class="w-6 h-6 rounded-full bg-[#f97316] border border-transparent hover:scale-110 transition shadow-[0_0_8px_rgba(249,115,22,0.6)]"></button>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto px-4 py-4 space-y-1.5 custom-scroll pb-20 lg:pb-4" id="nav-menu">
+                <button id="nav-home" onclick="showSection('home', this)" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-house text-lg"></i> Início (Dashboard)
+                </button>
+                
+                <div class="h-px bg-[var(--border-glass)] my-3 mx-2"></div>
+
+                <p class="text-[9px] uppercase font-bold text-muted tracking-widest pl-2 mb-2">Módulos Essenciais</p>
+                <button id="nav-mock" onclick="showSection('mock', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-magic-wand text-lg"></i> Gerador Mocks
+                </button>
+                <button id="nav-pass" onclick="showSection('pass', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-password text-lg"></i> Senhas Fortes
+                </button>
+                <button id="nav-ip" onclick="showSection('ip', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-globe-hemisphere-west text-lg"></i> Consultar Meu IP
+                </button>
+                <button id="nav-cnpj" onclick="showSection('cnpj', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-buildings text-lg"></i> Consulta CNPJ
+                </button>
+                
+                <div class="h-px bg-[var(--border-glass)] my-3 mx-2"></div>
+                
+                <p class="text-[9px] uppercase font-bold text-muted tracking-widest pl-2 mb-2">Dev Tools (Coders)</p>
+                <button id="nav-json" onclick="showSection('json', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-brackets-curly text-lg"></i> Formatar JSON
+                </button>
+                <button id="nav-jwt" onclick="showSection('jwt', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-lock-key text-lg"></i> JWT Decoder
+                </button>
+                <button id="nav-base64" onclick="showSection('base64', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-file-code text-lg"></i> Codec Base64
+                </button>
+                <button id="nav-url" onclick="showSection('url', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-link text-lg"></i> URL Encode
+                </button>
+                <button id="nav-hash" onclick="showSection('hash', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-hash text-lg"></i> Hash Tool
+                </button>
+                <button id="nav-color" onclick="showSection('color', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-palette text-lg"></i> Color Studio
+                </button>
+
+                <div class="h-px bg-[var(--border-glass)] my-3 mx-2"></div>
+                
+                <p class="text-[9px] uppercase font-bold text-muted tracking-widest pl-2 mb-2">Avançados</p>
+                <button id="nav-time" onclick="showSection('time', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-clock text-lg"></i> Time Master
+                </button>
+                <button id="nav-regex" onclick="showSection('regex', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-code-simple text-lg"></i> Regex Tester
+                </button>
+                <button id="nav-string" onclick="showSection('string', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted hover-text-primary transition-all text-left text-sm font-medium border border-transparent">
+                    <i class="ph ph-text-aa text-lg"></i> Text Transform
+                </button>
+
+                <div class="h-px bg-[var(--border-glass)] my-3 mx-2"></div>
+
+                <button id="nav-pause-menu" onclick="showSection('pause-menu', this)" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-main-color bg-gradient-to-r from-emerald-500/10 to-teal-500/10 hover:from-emerald-500/30 border border-emerald-500/20 transition-all text-left text-sm font-medium mt-2">
+                    <i class="ph ph-flower-lotus text-lg text-zen"></i> Pausa Zen
+                </button>
+            </nav>
+        </aside>
+
+        <main class="flex-1 h-full overflow-y-auto glass-panel p-4 md:p-8 lg:p-10 relative custom-scroll">
+            
+            <div class="lg:hidden flex justify-between items-center mb-6 pb-4 border-b border-glass">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="p-2 rounded-lg glass-inner hover:bg-[var(--border-glass)] transition text-main-color">
+                        <i class="ph ph-list text-2xl"></i>
+                    </button>
+                    <img src="logo.png" alt="Logo DevHub" class="w-8 h-8 rounded-lg object-contain bg-white/10 p-0.5">
+                    <h1 class="text-lg font-bold tracking-wide">Dev<span class="text-primary transition-colors">Hub</span></h1>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 rounded-lg glass-inner hover:bg-[var(--border-glass)] transition" title="Mudar Tema">
+                    <i id="theme-icon-mobile" class="ph ph-moon text-lg text-primary"></i>
+                </button>
+            </div>
+
+            <section id="sec-home" class="tool-section w-full max-w-6xl mx-auto hidden">
+                <header class="mb-6 md:mb-8 text-center">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-2 md:mb-3 tracking-tight text-main-color drop-shadow-md">Bem-vindo ao Dev<span class="text-primary">Hub</span></h2>
+                    <p class="text-muted text-sm md:text-lg px-2">O canivete suíço definitivo para Desenvolvedores e Testers.</p>
+                </header>
+
+                <div class="mb-8 md:mb-10 w-full max-w-4xl mx-auto">
+                    <div class="relative overflow-hidden glass-inner p-6 md:p-8 rounded-2xl border border-emerald-500/30 flex flex-col md:flex-row items-center justify-between gap-6 group hover:border-emerald-500/50 transition-all shadow-[0_0_30px_rgba(16,185,129,0.1)] hover:shadow-[0_0_40px_rgba(16,185,129,0.2)] bg-gradient-to-r from-emerald-500/10 to-transparent">
+                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-500/20 blur-3xl rounded-full pointer-events-none transition-all group-hover:scale-150"></div>
+                        <div class="flex items-center gap-5 md:gap-6 z-10 text-center md:text-left flex-col md:flex-row">
+                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0 text-zen group-hover:scale-110 transition-transform shadow-inner">
+                                <i class="ph ph-flower-lotus text-3xl md:text-4xl animate-pulse"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold text-zen mb-1">Pausa Zen</h3>
+                                <p class="text-zen opacity-80 text-sm md:text-base font-medium">Desconecte, respire e recarregue sua mente. Um momento só seu.</p>
+                            </div>
+                        </div>
+                        <button onclick="showSection('pause-menu', document.getElementById('nav-pause-menu'))" class="z-10 w-full md:w-auto bg-emerald-500 hover:bg-emerald-400 text-white px-8 py-3 rounded-full font-bold text-sm tracking-wider uppercase transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)] md:hover:scale-105 flex-shrink-0">
+                            Iniciar Experiência
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-8 relative max-w-2xl mx-auto">
+                    <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-muted text-xl"></i>
+                    <input type="text" id="search-modules" oninput="filterModules()" class="glass-input w-full pl-12 pr-4 py-3 md:py-4 rounded-xl font-code text-sm md:text-base focus:border-primary transition-all" placeholder="Pesquisar ferramentas... (ex: json, base64, ip)">
+                </div>
+
+                <div id="modules-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 pb-10">
+                    <div onclick="showSection('mock', document.getElementById('nav-mock'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-magic-wand text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Gerador Mocks</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">CPF, CNPJ, RG, Celular</p>
+                    </div>
+
+                    <div onclick="showSection('pass', document.getElementById('nav-pass'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-password text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Senhas Fortes</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Chaves seguras e complexas</p>
+                    </div>
+
+                    <div onclick="showSection('ip', document.getElementById('nav-ip'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-globe-hemisphere-west text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Consultar Meu IP</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Dados de rede e geolocalização</p>
+                    </div>
+
+                    <div onclick="showSection('cnpj', document.getElementById('nav-cnpj'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-buildings text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Consulta CNPJ</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Dados da Receita Federal</p>
+                    </div>
+
+                    <div onclick="showSection('json', document.getElementById('nav-json'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-brackets-curly text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Formatar JSON</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Indentação e Validação</p>
+                    </div>
+
+                    <div onclick="showSection('jwt', document.getElementById('nav-jwt'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-lock-key text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">JWT Decoder</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Inspecione Tokens Offline</p>
+                    </div>
+
+                    <div onclick="showSection('base64', document.getElementById('nav-base64'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-file-code text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Codec Base64</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Texto e Extração de Arquivos</p>
+                    </div>
+
+                    <div onclick="showSection('url', document.getElementById('nav-url'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-link text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">URL Encode</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Codificação de Links</p>
+                    </div>
+
+                    <div onclick="showSection('hash', document.getElementById('nav-hash'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-hash text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Hash Tool</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Gerador e Comparador</p>
+                    </div>
+
+                    <div onclick="showSection('color', document.getElementById('nav-color'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-palette text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Color Studio</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Conversor Visual Interativo</p>
+                    </div>
+
+                    <div onclick="showSection('time', document.getElementById('nav-time'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-clock text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Time Master</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Timestamp & Epoch</p>
+                    </div>
+
+                    <div onclick="showSection('regex', document.getElementById('nav-regex'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-code-simple text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Regex Tester</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Validador Visual de Regras</p>
+                    </div>
+
+                    <div onclick="showSection('string', document.getElementById('nav-string'))" class="module-card glass-inner p-4 md:p-6 flex flex-col items-center text-center hover-bg-primary md:hover:scale-105 transition-all cursor-pointer border border-transparent hover-border-primary group shadow-lg">
+                        <i class="ph ph-text-aa text-3xl md:text-5xl text-primary group-hover:text-white mb-2 md:mb-4 drop-shadow transition-colors"></i>
+                        <h3 class="text-sm md:text-lg font-bold mb-1 md:mb-2 group-hover:text-white transition-colors">Text Transform</h3>
+                        <p class="hidden md:block text-[11px] text-muted group-hover:text-white/80 transition-colors">Camel, Snake e Estatísticas</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-pause-menu" class="tool-section w-full max-w-3xl mx-auto hidden">
+                <header class="mb-8 md:mb-10 text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 md:w-24 md:h-24 rounded-full bg-emerald-500/10 text-zen mb-4 md:mb-6 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+                        <i class="ph ph-flower-lotus text-4xl md:text-5xl"></i>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-2 md:mb-3">Pausa Zen</h2>
+                    <p class="text-muted text-sm md:text-lg">Um momento de foco e descompressão só seu.</p>
+                </header>
+
+                <div class="glass-inner p-6 md:p-8 flex flex-col items-center gap-6 border-t-2 border-emerald-500 shadow-lg">
+                    <p class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-zen text-center">Minutos de Relaxamento</p>
+                    
+                    <div class="flex items-center gap-4 md:gap-6">
+                        <button onclick="changePauseTime(-1)" class="w-10 h-10 md:w-12 md:h-12 rounded-full glass-inner hover:bg-emerald-500 hover:text-white transition text-lg md:text-xl font-bold flex items-center justify-center">-</button>
+                        <div class="flex items-baseline gap-2 text-primary">
+                            <input type="number" id="pause-input" value="5" min="1" max="60" class="bg-transparent text-5xl md:text-6xl font-code font-bold text-center w-20 md:w-24 focus:outline-none text-main-color drop-shadow-md">
+                        </div>
+                        <button onclick="changePauseTime(1)" class="w-10 h-10 md:w-12 md:h-12 rounded-full glass-inner hover:bg-emerald-500 hover:text-white transition text-lg md:text-xl font-bold flex items-center justify-center">+</button>
+                    </div>
+
+                    <button onclick="startPause()" class="mt-2 md:mt-4 bg-emerald-500 hover:bg-emerald-400 text-white px-8 md:px-10 py-3 rounded-full font-bold text-xs md:text-sm tracking-wider uppercase transition shadow-[0_0_20px_rgba(16,185,129,0.3)] md:hover:scale-105 w-full md:w-auto">
+                        Iniciar Experiência
+                    </button>
+                </div>
+            </section>
+
+            <section id="sec-mock" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">Gerador de Mocks</h2>
+                    <p class="text-muted text-xs md:text-sm">Dados matematicamente válidos para testes de formulário.</p>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+                    <div class="glass-inner p-4 flex flex-col gap-3 relative overflow-hidden group">
+                        <i class="ph ph-identification-card text-6xl text-primary absolute -top-2 -right-2 opacity-[0.05] group-hover:opacity-[0.15] transition"></i>
+                        <h3 class="text-sm font-bold flex items-center gap-1.5"><i class="ph ph-identification-card text-primary text-lg"></i> CPF</h3>
+                        <input type="text" id="out-cpf" readonly class="glass-input w-full px-3 py-2 text-sm font-code tracking-widest text-center">
+                        <div class="flex gap-2 mt-auto">
+                            <button onclick="generateMock('cpf')" class="flex-1 glass-input hover-bg-primary py-1.5 rounded-lg transition text-xs font-bold text-main-color hover:text-white">Gerar</button>
+                            <button onclick="copyToClipboard('out-cpf')" class="bg-primary hover-bg-primary px-3 rounded-lg transition text-white"><i class="ph ph-copy text-sm"></i></button>
+                        </div>
+                    </div>
+                    <div class="glass-inner p-4 flex flex-col gap-3 relative overflow-hidden group">
+                        <i class="ph ph-buildings text-6xl text-primary absolute -top-2 -right-2 opacity-[0.05] group-hover:opacity-[0.15] transition"></i>
+                        <h3 class="text-sm font-bold flex items-center gap-1.5"><i class="ph ph-buildings text-primary text-lg"></i> CNPJ</h3>
+                        <input type="text" id="out-cnpj-mock" readonly class="glass-input w-full px-3 py-2 text-sm font-code tracking-widest text-center">
+                        <div class="flex gap-2 mt-auto">
+                            <button onclick="generateMock('cnpj')" class="flex-1 glass-input hover-bg-primary py-1.5 rounded-lg transition text-xs font-bold text-main-color hover:text-white">Gerar</button>
+                            <button onclick="copyToClipboard('out-cnpj-mock')" class="bg-primary hover-bg-primary px-3 rounded-lg transition text-white"><i class="ph ph-copy text-sm"></i></button>
+                        </div>
+                    </div>
+                    <div class="glass-inner p-4 flex flex-col gap-3 relative overflow-hidden group">
+                        <i class="ph ph-cardholder text-6xl text-primary absolute -top-2 -right-2 opacity-[0.05] group-hover:opacity-[0.15] transition"></i>
+                        <h3 class="text-sm font-bold flex items-center gap-1.5"><i class="ph ph-cardholder text-primary text-lg"></i> RG</h3>
+                        <input type="text" id="out-rg" readonly class="glass-input w-full px-3 py-2 text-sm font-code tracking-widest text-center">
+                        <div class="flex gap-2 mt-auto">
+                            <button onclick="generateMock('rg')" class="flex-1 glass-input hover-bg-primary py-1.5 rounded-lg transition text-xs font-bold text-main-color hover:text-white">Gerar</button>
+                            <button onclick="copyToClipboard('out-rg')" class="bg-primary hover-bg-primary px-3 rounded-lg transition text-white"><i class="ph ph-copy text-sm"></i></button>
+                        </div>
+                    </div>
+                    <div class="glass-inner p-4 flex flex-col gap-3 relative overflow-hidden group">
+                        <i class="ph ph-device-mobile text-6xl text-primary absolute -top-2 -right-2 opacity-[0.05] group-hover:opacity-[0.15] transition"></i>
+                        <h3 class="text-sm font-bold flex items-center gap-1.5"><i class="ph ph-device-mobile text-primary text-lg"></i> Celular</h3>
+                        <input type="text" id="out-cel" readonly class="glass-input w-full px-3 py-2 text-sm font-code tracking-widest text-center">
+                        <div class="flex gap-2 mt-auto">
+                            <button onclick="generateMock('cel')" class="flex-1 glass-input hover-bg-primary py-1.5 rounded-lg transition text-xs font-bold text-main-color hover:text-white">Gerar</button>
+                            <button onclick="copyToClipboard('out-cel')" class="bg-primary hover-bg-primary px-3 rounded-lg transition text-white"><i class="ph ph-copy text-sm"></i></button>
+                        </div>
+                    </div>
+                    <div class="glass-inner p-4 flex flex-col gap-3 relative overflow-hidden group">
+                        <i class="ph ph-map-pin text-6xl text-primary absolute -top-2 -right-2 opacity-[0.05] group-hover:opacity-[0.15] transition"></i>
+                        <h3 class="text-sm font-bold flex items-center gap-1.5"><i class="ph ph-map-pin text-primary text-lg"></i> CEP</h3>
+                        <input type="text" id="out-cep" readonly class="glass-input w-full px-3 py-2 text-sm font-code tracking-widest text-center">
+                        <div class="flex gap-2 mt-auto">
+                            <button onclick="generateMock('cep')" class="flex-1 glass-input hover-bg-primary py-1.5 rounded-lg transition text-xs font-bold text-main-color hover:text-white">Gerar</button>
+                            <button onclick="copyToClipboard('out-cep')" class="bg-primary hover-bg-primary px-3 rounded-lg transition text-white"><i class="ph ph-copy text-sm"></i></button>
+                        </div>
+                    </div>
+                    <div class="glass-inner p-4 flex flex-col gap-3 relative overflow-hidden group">
+                        <i class="ph ph-fingerprint text-6xl text-primary absolute -top-2 -right-2 opacity-[0.05] group-hover:opacity-[0.15] transition"></i>
+                        <h3 class="text-sm font-bold flex items-center gap-1.5"><i class="ph ph-fingerprint text-primary text-lg"></i> UUID v4</h3>
+                        <input type="text" id="out-uuid" readonly class="glass-input w-full px-2 py-2 text-[11px] font-code tracking-wider text-center">
+                        <div class="flex gap-2 mt-auto">
+                            <button onclick="generateMock('uuid')" class="flex-1 glass-input hover-bg-primary py-1.5 rounded-lg transition text-xs font-bold text-main-color hover:text-white">Gerar</button>
+                            <button onclick="copyToClipboard('out-uuid')" class="bg-primary hover-bg-primary px-3 rounded-lg transition text-white"><i class="ph ph-copy text-sm"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-pass" class="tool-section w-full max-w-4xl mx-auto hidden">
+                <header class="mb-6">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">Gerador de Senha Forte</h2>
+                    <p class="text-muted text-xs md:text-sm">Crie chaves complexas imunes a brute-force.</p>
+                </header>
+                <div class="glass-inner p-4 md:p-6 flex flex-col gap-4 md:gap-5 border-l-4 border-primary">
+                    <div class="relative">
+                        <input type="text" id="out-pass" readonly class="glass-input w-full px-3 md:px-4 py-4 md:py-5 text-lg md:text-2xl font-code tracking-widest text-center text-primary" placeholder="...">
+                        <button onclick="copyToClipboard('out-pass')" class="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 glass-inner p-2 md:p-3 rounded-lg hover-bg-primary hover:text-white transition shadow text-main-color">
+                            <i class="ph ph-copy text-lg md:text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex justify-between items-end">
+                            <label class="text-muted font-bold uppercase tracking-wider text-[10px] md:text-xs">Comprimento: <span id="pass-len-val" class="text-base md:text-lg font-black text-primary">16</span></label>
+                        </div>
+                        <input type="range" id="pass-len" min="8" max="64" value="16" class="w-full h-2 bg-[var(--bg-input)] rounded-lg appearance-none cursor-pointer border border-[var(--border-glass)]" oninput="document.getElementById('pass-len-val').innerText = this.value; generatePassword()">
+                    </div>
+                    <button onclick="generatePassword()" class="w-full sm:w-auto self-center bg-primary hover-bg-primary text-white px-6 md:px-8 py-3 rounded-xl font-bold text-xs md:text-sm transition shadow-primary mt-2">
+                        Gerar Nova Senha
+                    </button>
+                </div>
+            </section>
+
+            <section id="sec-ip" class="tool-section w-full max-w-4xl mx-auto hidden">
+                <header class="mb-6">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">Verificador de IP</h2>
+                    <p class="text-muted text-xs md:text-sm">Consumindo API otimizada sem restrições nativas de CORS.</p>
+                </header>
+                <div class="mb-6">
+                    <button onclick="checkMyIP()" id="btn-ip" class="w-full sm:w-auto bg-primary hover-bg-primary text-white px-6 py-3 rounded-xl font-bold transition shadow-primary flex items-center justify-center gap-2 text-sm">
+                        <i class="ph ph-radar text-lg"></i> Rastrear Meu IP
+                    </button>
+                </div>
+                <div id="res-ip" class="hidden animate-section grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+                    <div class="glass-inner p-4 md:p-6 flex flex-col justify-center items-center text-center relative overflow-hidden">
+                        <i class="ph ph-map-pin text-[8rem] md:text-[10rem] text-primary absolute opacity-5 -right-2 -bottom-2 md:-right-5 md:-bottom-5"></i>
+                        <p class="text-[10px] md:text-xs text-muted uppercase tracking-widest font-bold mb-1">Seu IP Público</p>
+                        <h3 id="ip-address" class="text-2xl md:text-4xl font-code font-bold text-primary mb-3 drop-shadow-md break-all"></h3>
+                        <button onclick="copyToClipboard('ip-address-val')" class="text-[10px] md:text-xs bg-primary-soft text-primary px-4 py-2 rounded-full hover-bg-primary hover:text-white transition flex items-center gap-1 font-bold">
+                            <i class="ph ph-copy"></i> Copiar IP
+                        </button>
+                        <input type="hidden" id="ip-address-val">
+                    </div>
+                    <div class="glass-inner p-4 md:p-6 flex flex-col gap-4">
+                        <div class="flex items-center gap-3">
+                            <img id="ip-flag" src="" alt="Bandeira" class="w-10 md:w-12 h-auto rounded shadow">
+                            <div>
+                                <p class="text-[9px] md:text-[10px] text-muted uppercase font-bold tracking-wider">Localização</p>
+                                <p id="ip-location" class="text-sm md:text-base font-bold"></p>
+                            </div>
+                        </div>
+                        <div class="h-px bg-[var(--border-glass)] w-full"></div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <p class="text-[9px] md:text-[10px] text-muted uppercase font-bold tracking-wider mb-0.5"><i class="ph ph-hard-drives"></i> Provedor (ISP)</p>
+                                <p id="ip-isp" class="font-medium text-[11px] md:text-xs"></p>
+                            </div>
+                            <div>
+                                <p class="text-[9px] md:text-[10px] text-muted uppercase font-bold tracking-wider mb-0.5"><i class="ph ph-clock"></i> Fuso Horário</p>
+                                <p id="ip-timezone" class="font-code text-[11px] md:text-xs text-primary"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-cnpj" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1 flex flex-wrap items-center gap-2 md:gap-3">
+                        Consulta CNPJ 
+                        <span class="text-[9px] md:text-[10px] bg-primary-soft text-primary px-2 py-1 rounded border border-primary flex items-center gap-1 font-bold uppercase"><i class="ph ph-plugs"></i> Brasil API</span>
+                    </h2>
+                    <p class="text-muted text-xs md:text-sm">Cole com ou sem pontuação. O sistema limpa e consulta automaticamente.</p>
+                </header>
+                <div class="glass-inner p-3 md:p-4 mb-6 flex flex-col sm:flex-row gap-2 md:gap-3">
+                    <input type="text" id="in-cnpj-search" class="glass-input flex-1 px-4 py-3 font-code text-xs md:text-sm tracking-wider w-full" placeholder="Ex: 00.000.000/0000-00" maxlength="18" oninput="maskCNPJ(this)">
+                    <button onclick="searchCNPJ()" id="btn-cnpj" class="w-full sm:w-auto bg-primary hover-bg-primary text-white px-8 py-3 rounded-xl font-bold transition shadow-primary flex items-center justify-center gap-2 text-sm">
+                        <i class="ph ph-magnifying-glass text-lg"></i> Buscar
+                    </button>
+                </div>
+                <div id="res-cnpj" class="glass-inner p-5 md:p-8 hidden relative animate-section border-t-4 border-primary">
+                    <div id="cnpj-status" class="static md:absolute top-4 right-4 px-3 py-1 rounded text-[9px] md:text-[10px] font-bold tracking-widest uppercase inline-block mb-3 md:mb-0"></div>
+                    <h3 id="cnpj-razao" class="text-xl md:text-2xl font-bold mb-1 md:pr-24"></h3>
+                    <p id="cnpj-fantasia" class="text-primary text-xs md:text-sm mb-4 md:mb-6 font-medium"></p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                        <div class="md:col-span-2">
+                            <p class="text-[9px] md:text-[10px] text-muted uppercase tracking-widest font-bold mb-1">CNAE Principal</p>
+                            <p id="cnpj-cnae" class="text-xs md:text-sm bg-[var(--bg-input)] p-3 rounded-lg font-code"></p>
+                        </div>
+                        <div>
+                            <p class="text-[9px] md:text-[10px] text-muted uppercase tracking-widest font-bold mb-1">Abertura</p>
+                            <p id="cnpj-abertura" class="text-xs md:text-sm bg-[var(--bg-input)] p-3 rounded-lg font-code"></p>
+                        </div>
+                        <div class="md:col-span-2 lg:col-span-3">
+                            <p class="text-[9px] md:text-[10px] text-muted uppercase tracking-widest font-bold mb-1"><i class="ph ph-map-pin"></i> Endereço</p>
+                            <p id="cnpj-endereco" class="text-xs md:text-sm bg-[var(--bg-input)] p-3 md:p-4 rounded-lg border border-[var(--border-glass)]"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-json" class="tool-section w-full max-w-5xl mx-auto hidden flex-col h-auto lg:h-[80vh]">
+                <header class="mb-4 flex-shrink-0">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">JSON Formatter</h2>
+                </header>
+                <div class="flex flex-col lg:flex-row gap-3 md:gap-4 flex-1 min-h-[60vh] lg:min-h-0">
+                    <div class="flex-1 flex flex-col glass-inner overflow-hidden shadow relative min-h-[250px]">
+                        <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] flex justify-between items-center">
+                            <div class="mac-dots ml-2"><span></span><span></span><span></span></div>
+                            <span class="font-code text-[9px] md:text-[10px] text-muted font-bold tracking-widest">INPUT.JSON</span>
+                            <button onclick="document.getElementById('in-json').value = ''" class="text-[9px] md:text-[10px] text-red-400 hover:text-red-300 transition flex items-center gap-1 font-bold pr-1"><i class="ph ph-trash"></i> CLEAR</button>
+                        </div>
+                        <textarea id="in-json" class="flex-1 bg-transparent p-3 md:p-4 focus:outline-none font-code text-[11px] md:text-[12px] resize-none custom-scroll w-full text-main-color" placeholder='{"sua": "string json"}'></textarea>
+                    </div>
+                    <div class="flex lg:flex-col justify-center items-center py-2 lg:py-0">
+                        <button onclick="formatJSON()" class="bg-primary hover-bg-primary text-white p-3 md:p-4 rounded-full transition shadow-primary hover:scale-110">
+                            <i class="ph ph-code text-xl md:text-2xl transform rotate-90 lg:rotate-0"></i>
+                        </button>
+                    </div>
+                    <div class="flex-1 flex flex-col glass-inner overflow-hidden shadow border border-primary relative min-h-[250px]">
+                        <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] flex justify-between items-center">
+                            <div class="mac-dots ml-2"><span></span><span></span><span></span></div>
+                            <span class="font-code text-[9px] md:text-[10px] text-primary font-bold tracking-widest">OUTPUT.JSON</span>
+                            <button onclick="copyToClipboard('out-json')" class="text-[9px] md:text-[10px] text-primary hover-text-primary transition flex items-center gap-1 font-bold pr-1"><i class="ph ph-copy"></i> COPY</button>
+                        </div>
+                        <textarea id="out-json" readonly class="flex-1 bg-[var(--bg-glass)] text-primary p-3 md:p-4 focus:outline-none font-code text-[11px] md:text-[12px] resize-none custom-scroll w-full" placeholder=""></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-jwt" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6 text-center lg:text-left">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1 text-primary tracking-widest font-code">JWT Offline</h2>
+                </header>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-4">
+                    <div class="lg:col-span-12 glass-inner p-3 md:p-4 border-b-2 border-primary">
+                        <label class="block text-[9px] md:text-[10px] font-bold text-muted mb-2 uppercase tracking-widest"><i class="ph ph-key"></i> Token Completo</label>
+                        <textarea id="in-jwt" oninput="decodeJWT()" class="glass-input w-full p-3 font-code text-[10px] md:text-xs h-24 md:h-20 resize-none custom-scroll break-all text-center" placeholder="eyJhbGci..."></textarea>
+                    </div>
+                    <div class="lg:col-span-4 flex flex-col glass-inner overflow-hidden">
+                        <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] text-center">
+                            <span class="font-code text-[9px] md:text-[10px] text-pink-400 font-bold tracking-widest">HEADER</span>
+                        </div>
+                        <textarea id="out-jwt-header" readonly class="bg-transparent w-full p-3 md:p-4 font-code text-[10px] md:text-xs text-pink-400 h-32 md:h-48 resize-none custom-scroll focus:outline-none" placeholder="{}"></textarea>
+                    </div>
+                    <div class="lg:col-span-8 flex flex-col glass-inner overflow-hidden border border-primary">
+                        <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] flex justify-between items-center px-3 md:px-4">
+                            <span class="font-code text-[9px] md:text-[10px] text-primary font-bold tracking-widest">PAYLOAD</span>
+                            <button onclick="copyToClipboard('out-jwt-payload')" class="text-[9px] md:text-[10px] text-primary font-bold flex items-center gap-1 hover-text-primary"><i class="ph ph-copy"></i> COPY</button>
+                        </div>
+                        <textarea id="out-jwt-payload" readonly class="bg-transparent w-full p-3 md:p-4 font-code text-[10px] md:text-xs text-primary h-48 resize-none custom-scroll focus:outline-none" placeholder="{}"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-base64" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6 text-center lg:text-left">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">Base64 Codec & Arquivos</h2>
+                    <p class="text-muted text-xs md:text-sm px-2 lg:px-0">Decodifique textos ou baixe arquivos PDF/IMG direto do Base64, sem erros.</p>
+                </header>
+                <div id="base-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                    <div class="glass-inner flex flex-col h-[350px] md:h-[450px] overflow-hidden">
+                        <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] flex justify-between items-center px-3">
+                            <div class="mac-dots"><span></span><span></span><span></span></div>
+                            <span class="font-code text-[9px] md:text-[10px] text-muted font-bold tracking-widest">INPUT (TEXT/BASE64)</span>
+                            <button onclick="document.getElementById('in-base64').value = ''" class="text-[9px] md:text-[10px] text-red-400 hover:text-red-300 transition"><i class="ph ph-trash"></i></button>
+                        </div>
+                        <textarea id="in-base64" class="bg-transparent w-full flex-1 p-3 md:p-4 font-code text-[10px] md:text-[12px] resize-none custom-scroll focus:outline-none text-main-color" placeholder="Cole texto comum ou uma string base64 longa (ex: JVBERi...)"></textarea>
+                        <div class="flex flex-col sm:flex-row border-t border-[var(--border-glass)] p-2 md:p-3 gap-2 md:gap-3 bg-[var(--bg-glass)]">
+                            <div class="flex gap-2 w-full">
+                                <button onclick="processStr('base64', 'encode')" class="flex-1 bg-[var(--bg-input)] hover-bg-primary py-2 md:py-2.5 rounded font-bold transition text-[10px] md:text-[11px] text-main-color hover:text-white">Codificar</button>
+                                <button onclick="processStr('base64', 'decode')" class="flex-1 bg-[var(--bg-input)] hover-bg-primary py-2 md:py-2.5 rounded font-bold transition text-[10px] md:text-[11px] border border-primary text-primary hover:text-white">Decodificar</button>
+                            </div>
+                            <button onclick="downloadBase64File()" class="w-full sm:w-auto bg-primary hover-bg-primary text-white py-2 md:py-2.5 px-4 rounded font-bold transition text-[10px] md:text-[11px] flex justify-center items-center gap-2 flex-shrink-0"><i class="ph ph-download-simple text-sm"></i> Baixar Arquivo</button>
+                        </div>
+                    </div>
+                    <div class="glass-inner flex flex-col h-[300px] md:h-[450px] overflow-hidden border border-primary shadow-primary">
+                        <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] flex justify-between items-center px-3">
+                            <div class="mac-dots"><span></span><span></span><span></span></div>
+                            <span class="font-code text-[9px] md:text-[10px] text-primary font-bold tracking-widest">OUTPUT (TEXT)</span>
+                            <button onclick="copyToClipboard('out-base64')" class="text-[9px] md:text-[10px] text-primary hover-text-primary transition"><i class="ph ph-copy text-sm"></i></button>
+                        </div>
+                        <textarea id="out-base64" readonly class="bg-transparent w-full flex-1 p-3 md:p-4 font-code text-[10px] md:text-[12px] text-primary resize-none custom-scroll focus:outline-none" placeholder="O resultado em texto aparecerá aqui..."></textarea>
+                    </div>
+                </div>
+            </section>
+
+             <section id="sec-url" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6 text-center lg:text-left">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">URL Encode</h2>
+                    <p class="text-muted text-xs md:text-sm px-2 lg:px-0">A codificação trata de maneira robusta os componentes do URI e converte espaços (+) adequadamente.</p>
+                </header>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                    <div class="glass-inner flex flex-col h-[250px] md:h-[400px] overflow-hidden">
+                        <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] flex justify-between items-center px-3">
+                            <div class="mac-dots"><span></span><span></span><span></span></div>
+                            <span class="font-code text-[9px] md:text-[10px] text-muted font-bold tracking-widest">RAW URL</span>
+                            <button onclick="document.getElementById('in-url').value = ''" class="text-[9px] md:text-[10px] text-red-400 hover:text-red-300 transition"><i class="ph ph-trash"></i></button>
+                        </div>
+                        <textarea id="in-url" class="bg-transparent w-full flex-1 p-3 md:p-4 font-code text-[10px] md:text-[12px] resize-none custom-scroll focus:outline-none text-main-color"></textarea>
+                        <div class="flex border-t border-[var(--border-glass)] p-2 md:p-3 gap-2 md:gap-3 bg-[var(--bg-glass)]">
+                            <button onclick="processStr('url', 'encode')" class="flex-1 bg-[var(--bg-input)] hover-bg-primary py-2 md:py-2.5 rounded font-bold transition text-[10px] md:text-[11px] text-main-color hover:text-white">Encode URI</button>
+                            <button onclick="processStr('url', 'decode')" class="flex-1 bg-[var(--bg-input)] hover-bg-primary py-2 md:py-2.5 rounded font-bold transition text-[10px] md:text-[11px] border border-primary text-primary hover:text-white">Decode URI</button>
+                        </div>
+                    </div>
+                    <div class="glass-inner flex flex-col h-[250px] md:h-[400px] overflow-hidden border border-primary shadow-primary">
+                        <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] flex justify-between items-center px-3">
+                            <div class="mac-dots"><span></span><span></span><span></span></div>
+                            <span class="font-code text-[9px] md:text-[10px] text-primary font-bold tracking-widest">RESULT</span>
+                            <button onclick="copyToClipboard('out-url')" class="text-[9px] md:text-[10px] text-primary hover-text-primary transition"><i class="ph ph-copy text-sm"></i></button>
+                        </div>
+                        <textarea id="out-url" readonly class="bg-transparent w-full flex-1 p-3 md:p-4 font-code text-[10px] md:text-[12px] text-primary resize-none custom-scroll focus:outline-none break-all"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-hash" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6 text-center lg:text-left">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">Hash Tool</h2>
+                    <p class="text-muted text-xs md:text-sm px-2 lg:px-0">Hashes não podem ser revertidos. Use o comparador para checar se uma senha/texto bate com um hash.</p>
+                </header>
+                
+                <div class="glass-inner p-4 md:p-6 mb-6">
+                    <label class="block text-[9px] md:text-[10px] font-bold text-muted mb-2 uppercase tracking-widest">Gerar Hashes do Texto</label>
+                    <textarea id="in-hash" oninput="generateHashes()" class="glass-input w-full p-3 md:p-4 font-code text-xs md:text-sm h-20 resize-none custom-scroll focus:border-primary" placeholder="Digite o texto para criptografar..."></textarea>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-8">
+                    <div class="glass-inner p-3 md:p-4 relative overflow-hidden group">
+                        <div class="flex justify-between items-center mb-1 md:mb-2">
+                            <span class="text-[10px] md:text-[11px] font-bold text-primary tracking-widest">SHA-1</span>
+                            <button onclick="copyToClipboard('out-hash-1')" class="text-muted hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                        </div>
+                        <input type="text" id="out-hash-1" readonly class="w-full bg-transparent border-0 font-code text-[10px] md:text-xs text-main-color focus:outline-none truncate" placeholder="...">
+                    </div>
+                    <div class="glass-inner p-3 md:p-4 relative overflow-hidden border border-primary shadow-primary">
+                        <div class="flex justify-between items-center mb-1 md:mb-2">
+                            <span class="text-[10px] md:text-[11px] font-bold text-primary tracking-widest">SHA-256</span>
+                            <button onclick="copyToClipboard('out-hash-256')" class="text-primary hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                        </div>
+                        <input type="text" id="out-hash-256" readonly class="w-full bg-transparent border-0 font-code text-[10px] md:text-xs text-primary focus:outline-none truncate" placeholder="...">
+                    </div>
+                    <div class="glass-inner p-3 md:p-4 relative overflow-hidden group">
+                        <div class="flex justify-between items-center mb-1 md:mb-2">
+                            <span class="text-[10px] md:text-[11px] font-bold text-primary tracking-widest">SHA-512</span>
+                            <button onclick="copyToClipboard('out-hash-512')" class="text-muted hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                        </div>
+                        <input type="text" id="out-hash-512" readonly class="w-full bg-transparent border-0 font-code text-[10px] md:text-xs text-main-color focus:outline-none truncate" placeholder="...">
+                    </div>
+                </div>
+
+                <div class="h-px bg-[var(--border-glass)] w-full mb-6 md:mb-8"></div>
+                <header class="mb-4 text-center lg:text-left">
+                    <h3 class="text-xl md:text-2xl font-bold flex items-center justify-center lg:justify-start gap-2"><i class="ph ph-scales text-primary"></i> Validador de Hash</h3>
+                </header>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+                    <div class="glass-inner p-3 md:p-4">
+                        <label class="block text-[9px] md:text-[10px] font-bold text-muted mb-2 uppercase tracking-widest">Texto Suspeito</label>
+                        <input type="text" id="in-hash-compare-text" oninput="compareHash()" class="glass-input w-full p-2.5 md:p-3 font-code text-xs md:text-sm" placeholder="Ex: admin123">
+                    </div>
+                    <div class="glass-inner p-3 md:p-4">
+                        <label class="block text-[9px] md:text-[10px] font-bold text-muted mb-2 uppercase tracking-widest">Hash Alvo</label>
+                        <input type="text" id="in-hash-compare-hash" oninput="compareHash()" class="glass-input w-full p-2.5 md:p-3 font-code text-xs md:text-sm text-primary" placeholder="Cole o Hash...">
+                    </div>
+                </div>
+                
+                <div class="mt-4 glass-inner p-3 md:p-4 flex items-center justify-center min-h-[4rem] bg-[var(--bg-glass)]">
+                    <div id="hash-compare-result" class="text-xs md:text-sm font-code text-muted text-center break-words px-2 w-full">Aguardando dados para validação...</div>
+                </div>
+            </section>
+
+            <section id="sec-color" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6 text-center lg:text-left">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">Color Studio Interativo</h2>
+                    <p class="text-muted text-xs md:text-sm px-2 lg:px-0">Digite valores nos campos ou clique no círculo para abrir a paleta.</p>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                    <div id="color-preview-bg" class="glass-inner p-6 md:p-10 flex flex-col items-center justify-center relative overflow-hidden shadow-lg transition-colors duration-300 min-h-[250px] lg:h-auto" style="background-color: #8b5cf6;">
+                        <div class="absolute inset-0 bg-black/20 backdrop-blur-md z-0"></div>
+                        <div class="relative z-10 flex flex-col items-center">
+                            <label for="color-picker" id="color-preview-circle" class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white/50 shadow-[0_0_40px_rgba(0,0,0,0.5)] cursor-pointer transition-transform hover:scale-105 block" style="background-color: #8b5cf6;"></label>
+                            <input type="color" id="color-picker" value="#8b5cf6" oninput="updateColors(this.value, 'picker')" class="opacity-0 absolute w-0 h-0">
+                            <p class="text-[9px] md:text-[10px] text-white font-bold uppercase tracking-widest mt-4 md:mt-6 drop-shadow-md bg-black/30 px-3 py-1 rounded-full"><i class="ph ph-hand-pointing"></i> Clique para escolher</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 md:gap-4 justify-center">
+                        <div class="glass-inner p-3 md:p-4 flex flex-col group border border-transparent focus-within:border-primary transition-colors">
+                            <label class="text-[9px] md:text-[10px] text-muted font-bold uppercase tracking-widest mb-1 pl-1">HEX</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="in-color-hex" value="#8b5cf6" oninput="updateColors(this.value, 'hex')" class="glass-input bg-transparent border-0 flex-1 p-2 font-code text-base md:text-lg text-main-color font-bold focus:outline-none focus:ring-0 shadow-none min-w-0">
+                                <button onclick="copyToClipboard('in-color-hex')" class="bg-[var(--bg-input)] p-2.5 md:p-3 rounded-lg hover-bg-primary transition text-main-color hover:text-white flex-shrink-0"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="glass-inner p-3 md:p-4 flex flex-col group border border-transparent focus-within:border-primary transition-colors">
+                            <label class="text-[9px] md:text-[10px] text-muted font-bold uppercase tracking-widest mb-1 pl-1">RGB</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="in-color-rgb" value="rgb(139, 92, 246)" oninput="updateColors(this.value, 'rgb')" class="glass-input bg-transparent border-0 flex-1 p-2 font-code text-base md:text-lg text-main-color font-bold focus:outline-none focus:ring-0 shadow-none min-w-0">
+                                <button onclick="copyToClipboard('in-color-rgb')" class="bg-[var(--bg-input)] p-2.5 md:p-3 rounded-lg hover-bg-primary transition text-main-color hover:text-white flex-shrink-0"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="glass-inner p-3 md:p-4 flex flex-col group border border-transparent focus-within:border-primary transition-colors">
+                            <label class="text-[9px] md:text-[10px] text-muted font-bold uppercase tracking-widest mb-1 pl-1">HSL</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="in-color-hsl" value="hsl(258, 90%, 66%)" oninput="updateColors(this.value, 'hsl')" class="glass-input bg-transparent border-0 flex-1 p-2 font-code text-base md:text-lg text-main-color font-bold focus:outline-none focus:ring-0 shadow-none min-w-0">
+                                <button onclick="copyToClipboard('in-color-hsl')" class="bg-[var(--bg-input)] p-2.5 md:p-3 rounded-lg hover-bg-primary transition text-main-color hover:text-white flex-shrink-0"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-time" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6 text-center lg:text-left flex flex-col lg:flex-row lg:justify-between lg:items-end gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold mb-1">Time Master</h2>
+                        <p class="text-muted text-xs md:text-sm px-2 lg:px-0">Timestamp com atualização em tempo real.</p>
+                    </div>
+                    <button class="bg-primary hover-bg-primary text-white px-6 py-2 rounded-xl text-xs md:text-sm font-bold transition shadow-primary flex items-center gap-2 w-full lg:w-auto justify-center opacity-80 cursor-default">
+                        <i class="ph ph-clock text-lg animate-pulse"></i> Relógio Sincronizado
+                    </button>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-6">
+                    <div class="glass-inner p-6 flex flex-col items-center justify-center border-t-4 border-primary shadow-primary relative">
+                        <div class="absolute top-2 right-3 w-2 h-2 rounded-full bg-green-400 shadow-[0_0_5px_#4ade80] animate-pulse"></div>
+                        <p class="text-[10px] text-muted font-bold uppercase tracking-widest mb-2"><i class="ph ph-clock"></i> Unix Timestamp (Segundos)</p>
+                        <h3 id="time-current-unix" class="text-4xl md:text-5xl font-code font-bold text-primary mb-3">0000000000</h3>
+                        <button onclick="copyToClipboard('time-current-unix')" class="text-xs bg-[var(--bg-input)] hover-bg-primary text-main-color hover:text-white px-4 py-2 rounded-full transition flex items-center gap-1 font-bold">
+                            <i class="ph ph-copy"></i> Copiar Segundos
+                        </button>
+                    </div>
+                    <div class="glass-inner p-6 flex flex-col items-center justify-center relative">
+                        <div class="absolute top-2 right-3 w-2 h-2 rounded-full bg-green-400 shadow-[0_0_5px_#4ade80] animate-pulse"></div>
+                        <p class="text-[10px] text-muted font-bold uppercase tracking-widest mb-2"><i class="ph ph-timer"></i> Timestamp (Milissegundos)</p>
+                        <h3 id="time-current-ms" class="text-3xl md:text-4xl font-code font-bold text-main-color mb-3">0000000000000</h3>
+                        <button onclick="copyToClipboard('time-current-ms')" class="text-xs bg-[var(--bg-input)] hover-bg-primary text-main-color hover:text-white px-4 py-2 rounded-full transition flex items-center gap-1 font-bold">
+                            <i class="ph ph-copy"></i> Copiar Milissegundos
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                    <div class="glass-inner p-5 md:p-6">
+                        <h4 class="text-sm font-bold text-primary mb-4 flex items-center gap-2"><i class="ph ph-arrow-right"></i> Timestamp para Data</h4>
+                        <label class="block text-[10px] font-bold text-muted mb-2 uppercase tracking-widest">Inserir Timestamp (Sec ou Ms)</label>
+                        <input type="number" id="in-ts" oninput="convertTsToDate()" class="glass-input w-full p-3 font-code text-sm mb-4" placeholder="Ex: 1672531200">
+                        
+                        <div class="bg-[var(--bg-input)] p-3 rounded-lg mb-2 flex justify-between items-center group">
+                            <div>
+                                <p class="text-[9px] text-muted font-bold uppercase tracking-wider">Local Time</p>
+                                <p id="out-ts-local" class="text-sm font-code font-bold text-main-color">...</p>
+                            </div>
+                            <button onclick="copyToClipboard('out-ts-local')" class="text-muted hover-text-primary transition opacity-0 group-hover:opacity-100"><i class="ph ph-copy"></i></button>
+                        </div>
+                        <div class="bg-[var(--bg-input)] p-3 rounded-lg flex justify-between items-center group border border-[var(--border-glass)]">
+                            <div>
+                                <p class="text-[9px] text-primary font-bold uppercase tracking-wider">UTC Time / GMT</p>
+                                <p id="out-ts-utc" class="text-sm font-code font-bold text-primary">...</p>
+                            </div>
+                            <button onclick="copyToClipboard('out-ts-utc')" class="text-primary hover-text-primary transition opacity-0 group-hover:opacity-100"><i class="ph ph-copy"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="glass-inner p-5 md:p-6">
+                        <h4 class="text-sm font-bold text-primary mb-4 flex items-center gap-2"><i class="ph ph-arrow-left"></i> Data para Timestamp</h4>
+                        <label class="block text-[10px] font-bold text-muted mb-2 uppercase tracking-widest">Selecione Data e Hora Local</label>
+                        <input type="datetime-local" id="in-date" onchange="convertDateToTs()" class="glass-input w-full p-2.5 font-code text-sm mb-4">
+                        
+                        <div class="bg-[var(--bg-input)] p-3 rounded-lg mb-2 flex justify-between items-center group border border-primary/30">
+                            <div>
+                                <p class="text-[9px] text-primary font-bold uppercase tracking-wider">Timestamp (Segundos)</p>
+                                <p id="out-date-sec" class="text-sm font-code font-bold text-primary">...</p>
+                            </div>
+                            <button onclick="copyToClipboard('out-date-sec')" class="text-primary hover-text-primary transition opacity-0 group-hover:opacity-100"><i class="ph ph-copy"></i></button>
+                        </div>
+                        <div class="bg-[var(--bg-input)] p-3 rounded-lg flex justify-between items-center group">
+                            <div>
+                                <p class="text-[9px] text-muted font-bold uppercase tracking-wider">Timestamp (Milissegundos)</p>
+                                <p id="out-date-ms" class="text-sm font-code font-bold text-main-color">...</p>
+                            </div>
+                            <button onclick="copyToClipboard('out-date-ms')" class="text-muted hover-text-primary transition opacity-0 group-hover:opacity-100"><i class="ph ph-copy"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-regex" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6 text-center lg:text-left">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">Regex Tester</h2>
+                    <p class="text-muted text-xs md:text-sm px-2 lg:px-0">Valide expressões regulares em tempo real com highlight visual.</p>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
+                    <div class="lg:col-span-12 glass-inner p-4 md:p-6 border-b-2 border-primary">
+                        <label class="block text-[10px] font-bold text-muted mb-2 uppercase tracking-widest">Expressão Regular (Regex)</label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl font-code text-muted">/</span>
+                            <input type="text" id="in-regex-pattern" oninput="testRegex()" class="glass-input flex-1 p-3 font-code text-base md:text-lg text-primary focus:border-primary shadow-inner bg-transparent" placeholder="[a-zA-Z0-9]+">
+                            <span class="text-xl font-code text-muted">/</span>
+                            <input type="text" id="in-regex-flags" oninput="testRegex()" class="glass-input w-16 p-3 font-code text-base md:text-lg text-center bg-transparent" placeholder="gmi" value="g">
+                        </div>
+                        <p id="regex-error" class="text-[10px] text-red-400 font-bold mt-2 hidden"><i class="ph ph-warning-circle"></i> Expressão Inválida</p>
+                    </div>
+
+                    <div class="lg:col-span-6 flex flex-col gap-4">
+                        <div class="glass-inner flex flex-col flex-1 h-[300px]">
+                            <div class="bg-black/20 p-2 border-b border-[var(--border-glass)]">
+                                <span class="font-code text-[10px] text-muted font-bold tracking-widest pl-2">TEXTO DE TESTE</span>
+                            </div>
+                            <textarea id="in-regex-text" oninput="testRegex()" class="bg-transparent w-full flex-1 p-4 font-code text-sm resize-none custom-scroll focus:outline-none text-main-color" placeholder="Cole seu texto de teste aqui..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 flex flex-col gap-4">
+                        <div class="glass-inner flex flex-col flex-1 h-[300px] border border-primary shadow-[0_0_15px_rgba(139,92,246,0.1)] overflow-hidden">
+                            <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] flex justify-between items-center">
+                                <span class="font-code text-[10px] text-primary font-bold tracking-widest pl-2">RESULTADO (HIGHLIGHT)</span>
+                                <span id="regex-count" class="bg-primary-soft text-primary text-[9px] font-bold px-2 py-0.5 rounded mr-2">0 Matches</span>
+                            </div>
+                            <div id="out-regex-high" class="flex-1 p-4 font-code text-sm custom-scroll overflow-y-auto whitespace-pre-wrap text-muted bg-[var(--bg-glass)]">Aguardando...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-string" class="tool-section w-full max-w-5xl mx-auto hidden">
+                <header class="mb-6 text-center lg:text-left">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-1">Text Transform</h2>
+                    <p class="text-muted text-xs md:text-sm px-2 lg:px-0">Converta nomenclaturas (camelCase, snake_case) e analise tamanhos.</p>
+                </header>
+
+                <div class="glass-inner p-2 border-b border-[var(--border-glass)] mb-4 bg-[var(--bg-glass)] rounded-lg flex flex-wrap gap-4 justify-around md:justify-start md:gap-8 px-6">
+                    <div class="text-center py-2">
+                        <p class="text-[9px] text-muted font-bold uppercase tracking-widest">Caracteres</p>
+                        <p id="str-len" class="text-xl font-code font-bold text-main-color">0</p>
+                    </div>
+                    <div class="text-center py-2">
+                        <p class="text-[9px] text-muted font-bold uppercase tracking-widest">Palavras</p>
+                        <p id="str-words" class="text-xl font-code font-bold text-main-color">0</p>
+                    </div>
+                    <div class="text-center py-2">
+                        <p class="text-[9px] text-primary font-bold uppercase tracking-widest">Tamanho (Bytes)</p>
+                        <p id="str-bytes" class="text-xl font-code font-bold text-primary">0</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                    <div class="glass-inner flex flex-col h-[400px]">
+                        <div class="bg-black/20 p-2 border-b border-[var(--border-glass)] flex justify-between items-center">
+                            <span class="font-code text-[10px] text-muted font-bold tracking-widest pl-2">TEXTO ORIGINAL</span>
+                            <button onclick="document.getElementById('in-string').value = ''; transformText();" class="text-[10px] text-red-400 hover:text-red-300 transition pr-2"><i class="ph ph-trash"></i> Limpar</button>
+                        </div>
+                        <textarea id="in-string" oninput="transformText()" class="bg-transparent w-full flex-1 p-4 font-code text-sm resize-none custom-scroll focus:outline-none" placeholder="Digite ou cole seu texto aqui para transformar..."></textarea>
+                    </div>
+
+                    <div class="flex flex-col gap-3 overflow-y-auto h-[400px] custom-scroll pr-2">
+                        <div class="glass-inner p-3 flex flex-col group focus-within:border-primary transition-colors bg-[var(--bg-glass)]">
+                            <label class="text-[9px] text-primary font-bold uppercase tracking-widest mb-1 pl-1">camelCase</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="out-str-camel" readonly class="bg-transparent border-0 flex-1 p-1 font-code text-sm text-main-color focus:outline-none">
+                                <button onclick="copyToClipboard('out-str-camel')" class="text-muted hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="glass-inner p-3 flex flex-col group focus-within:border-primary transition-colors bg-[var(--bg-glass)]">
+                            <label class="text-[9px] text-primary font-bold uppercase tracking-widest mb-1 pl-1">snake_case</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="out-str-snake" readonly class="bg-transparent border-0 flex-1 p-1 font-code text-sm text-main-color focus:outline-none">
+                                <button onclick="copyToClipboard('out-str-snake')" class="text-muted hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="glass-inner p-3 flex flex-col group focus-within:border-primary transition-colors bg-[var(--bg-glass)]">
+                            <label class="text-[9px] text-primary font-bold uppercase tracking-widest mb-1 pl-1">kebab-case</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="out-str-kebab" readonly class="bg-transparent border-0 flex-1 p-1 font-code text-sm text-main-color focus:outline-none">
+                                <button onclick="copyToClipboard('out-str-kebab')" class="text-muted hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="glass-inner p-3 flex flex-col group focus-within:border-primary transition-colors bg-[var(--bg-glass)]">
+                            <label class="text-[9px] text-primary font-bold uppercase tracking-widest mb-1 pl-1">PascalCase</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="out-str-pascal" readonly class="bg-transparent border-0 flex-1 p-1 font-code text-sm text-main-color focus:outline-none">
+                                <button onclick="copyToClipboard('out-str-pascal')" class="text-muted hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="glass-inner p-3 flex flex-col group focus-within:border-primary transition-colors bg-[var(--bg-glass)]">
+                            <label class="text-[9px] text-primary font-bold uppercase tracking-widest mb-1 pl-1">CONSTANT_CASE</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="out-str-const" readonly class="bg-transparent border-0 flex-1 p-1 font-code text-sm text-main-color focus:outline-none">
+                                <button onclick="copyToClipboard('out-str-const')" class="text-muted hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="glass-inner p-3 flex flex-col group focus-within:border-primary transition-colors bg-[var(--bg-glass)]">
+                            <label class="text-[9px] text-primary font-bold uppercase tracking-widest mb-1 pl-1">UPPERCASE</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="out-str-upper" readonly class="bg-transparent border-0 flex-1 p-1 font-code text-sm text-main-color focus:outline-none">
+                                <button onclick="copyToClipboard('out-str-upper')" class="text-muted hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="glass-inner p-3 flex flex-col group focus-within:border-primary transition-colors bg-[var(--bg-glass)]">
+                            <label class="text-[9px] text-primary font-bold uppercase tracking-widest mb-1 pl-1">lowercase</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="out-str-lower" readonly class="bg-transparent border-0 flex-1 p-1 font-code text-sm text-main-color focus:outline-none">
+                                <button onclick="copyToClipboard('out-str-lower')" class="text-muted hover-text-primary transition"><i class="ph ph-copy"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        let isDark = true;
+        let timeUpdaterInterval = null; // Guarda a referência do relógio em tempo real
+        
+        function applyStoredPreferences() {
+            const storedTheme = localStorage.getItem('devhub-theme');
+            const storedColor = localStorage.getItem('devhub-neonColor');
+            const storedGlow = localStorage.getItem('devhub-neonGlow');
+
+            if (storedTheme === 'light') {
+                isDark = false;
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.getElementById('theme-icon').className = 'ph ph-sun text-lg text-primary';
+                document.getElementById('theme-icon-mobile').className = 'ph ph-sun text-lg text-primary';
+            }
+            if (storedColor && storedGlow) {
+                changeColor(storedColor, storedGlow, false); 
+            }
+        }
+
+        function toggleTheme() {
+            isDark = !isDark;
+            const themeStr = isDark ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', themeStr);
+            const cls = isDark ? 'ph ph-moon text-lg text-primary' : 'ph ph-sun text-lg text-primary';
+            document.getElementById('theme-icon').className = cls;
+            document.getElementById('theme-icon-mobile').className = cls;
+            localStorage.setItem('devhub-theme', themeStr);
+        }
+
+        function changeColor(hex, glow, save = true) {
+            const root = document.documentElement;
+            root.style.setProperty('--primary', hex);
+            root.style.setProperty('--primary-glow', glow);
+            root.style.setProperty('--primary-hover', hex + 'dd'); 
+            root.style.setProperty('--primary-bg', hex + '25');
+            
+            if(save) {
+                localStorage.setItem('devhub-neonColor', hex);
+                localStorage.setItem('devhub-neonGlow', glow);
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            
+            sidebar.classList.toggle('-translate-x-[110%]');
+            if (overlay.classList.contains('hidden')) {
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            } else {
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function showSection(sectionId, btnElement) {
+            document.querySelectorAll('.tool-section').forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('animate-section');
+            });
+            const target = document.getElementById('sec-' + sectionId);
+            target.classList.remove('hidden');
+            void target.offsetWidth; // Reflow
+            target.classList.add('animate-section');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active', 'border-primary');
+                btn.classList.add('text-muted', 'border-transparent');
+            });
+            if(btnElement) {
+                btnElement.classList.add('active');
+                btnElement.classList.remove('text-muted');
+            }
+            
+            localStorage.setItem('devhub-active-tab', sectionId);
+
+            // Gerenciamento do relógio em tempo real
+            if (timeUpdaterInterval) {
+                clearInterval(timeUpdaterInterval);
+                timeUpdaterInterval = null;
+            }
+            
+            if(sectionId === 'time') {
+                updateCurrentTimeUI();
+                timeUpdaterInterval = setInterval(updateCurrentTimeUI, 1000);
+            }
+
+            if (window.innerWidth < 1024) {
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.classList.contains('-translate-x-[110%]')) {
+                    toggleSidebar();
+                }
+            }
+        }
+
+        function showToast(message, isError = false, duration = 3500) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('hidden', 'border-red-500', 'border-primary', 'border-yellow-400');
+            
+            let borderColor = 'border-primary';
+            let iconClass = 'ph ph-check-circle text-primary text-xl flex-shrink-0';
+            if(isError === 'warn') {
+                borderColor = 'border-yellow-400';
+                iconClass = 'ph ph-warning-circle text-yellow-400 text-xl flex-shrink-0';
+            } else if(isError) {
+                borderColor = 'border-red-500';
+                iconClass = 'ph ph-x-circle text-red-500 text-xl flex-shrink-0';
+            }
+
+            toast.classList.add('flex', 'animate-[slideIn_0.3s_ease-out]', borderColor);
+            toast.querySelector('i').className = iconClass;
+            
+            setTimeout(() => toast.classList.add('hidden'), duration);
+        }
+
+        function copyToClipboard(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const textToCopy = el.value !== undefined ? el.value : el.textContent;
+            if (!textToCopy) return;
+
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                el.select();
+                document.execCommand('copy');
+            } else {
+                navigator.clipboard.writeText(textToCopy);
+            }
+            showToast('Copiado para a área de transferência!');
+        }
+
+        function filterModules() {
+            const query = document.getElementById('search-modules').value.toLowerCase();
+            const cards = document.querySelectorAll('.module-card');
+            
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                if(text.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        let pauseInterval;
+        let totalPauseTime = 0;
+        const quotes = [
+            "A melhor arquitetura às vezes exige um copo d'água.",
+            "Não é um bug. É uma oportunidade de aprendizado.",
+            "Deixe o garbage collector limpar sua mente um pouco.",
+            "Respire fundo. O servidor pode esperar.",
+            "O código mais limpo é escrito com a mente tranquila.",
+            "Desconecte-se para se reconectar mais forte.",
+            "Feche os olhos. Pense na lógica, não na sintaxe."
+        ];
+
+        function changePauseTime(val) {
+            const input = document.getElementById('pause-input');
+            let current = parseInt(input.value);
+            if(isNaN(current)) current = 5;
+            current += val;
+            if(current < 1) current = 1;
+            if(current > 60) current = 60;
+            input.value = current;
+        }
+
+        function startPause() {
+            const min = parseInt(document.getElementById('pause-input').value) || 5;
+            totalPauseTime = min * 60;
+            let time = totalPauseTime;
+            
+            const display = document.getElementById('pause-time');
+            const overlay = document.getElementById('pause-overlay');
+            const quoteEl = document.getElementById('pause-quote');
+            const ring = document.getElementById('pause-ring');
+            
+            const circumference = 301.59; 
+
+            let m = Math.floor(time / 60);
+            let s = time % 60;
+            display.textContent = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+            ring.style.strokeDashoffset = 0;
+            
+            quoteEl.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+            
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+                quoteEl.classList.remove('opacity-0');
+            }, 50);
+
+            const quoteInterval = setInterval(() => {
+                quoteEl.classList.add('opacity-0');
+                setTimeout(() => {
+                    quoteEl.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+                    quoteEl.classList.remove('opacity-0');
+                }, 1000);
+            }, 12000);
+
+            pauseInterval = setInterval(() => {
+                time--;
+                m = Math.floor(time / 60);
+                s = time % 60;
+                display.textContent = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+                
+                const offset = circumference - (time / totalPauseTime) * circumference;
+                ring.style.strokeDashoffset = offset;
+
+                if (time <= 0) {
+                    clearInterval(pauseInterval);
+                    clearInterval(quoteInterval);
+                    display.textContent = "00:00";
+                    quoteEl.textContent = "Excelente. Sua mente está renovada.";
+                    quoteEl.classList.remove('opacity-0');
+                    try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(); osc.connect(ctx.destination); osc.frequency.value = 523.25; osc.start(); setTimeout(() => osc.stop(), 800); } catch(e){}
+                    
+                    setTimeout(() => {
+                        stopPause();
+                        showSection('home', document.getElementById('nav-home'));
+                    }, 3000);
+                }
+            }, 1000);
+
+            overlay.dataset.quoteInterval = quoteInterval;
+        }
+
+        function stopPause() {
+            clearInterval(pauseInterval);
+            const overlay = document.getElementById('pause-overlay');
+            clearInterval(overlay.dataset.quoteInterval);
+            
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 1000);
+        }
+
+        function generateMock(type) {
+            if (type === 'cpf') {
+                const rnd = () => Math.floor(Math.random() * 9);
+                let n = Array.from({length: 9}, rnd);
+                let d1 = 11 - (n.reduce((t, num, i) => t + (num * (10 - i)), 0) % 11);
+                if (d1 >= 10) d1 = 0;
+                let d2 = 11 - (n.concat(d1).reduce((t, num, i) => t + (num * (11 - i)), 0) % 11);
+                if (d2 >= 10) d2 = 0;
+                document.getElementById('out-cpf').value = (n.join('') + d1 + d2).replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+            } 
+            else if (type === 'cnpj') {
+                const rnd = () => Math.floor(Math.random() * 9);
+                let n = Array.from({length: 8}, rnd).concat([0, 0, 0, 1]);
+                let d1 = 11 - (n.reduce((t, num, i) => t + (num * (i < 4 ? 5 - i : 13 - i)), 0) % 11);
+                if (d1 >= 10) d1 = 0;
+                let d2 = 11 - (n.concat(d1).reduce((t, num, i) => t + (num * (i < 5 ? 6 - i : 14 - i)), 0) % 11);
+                if (d2 >= 10) d2 = 0;
+                document.getElementById('out-cnpj-mock').value = (n.join('') + d1 + d2).replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
+            }
+            else if (type === 'rg') {
+                const rg = Math.floor(Math.random() * 999999999).toString().padStart(9, '0');
+                document.getElementById('out-rg').value = rg.replace(/(\d{2})(\d{3})(\d{3})(\d{1})/, "$1.$2.$3-$4");
+            }
+            else if (type === 'cel') {
+                const ddd = Math.floor(Math.random() * 89) + 11; 
+                const p1 = Math.floor(Math.random() * 9000) + 1000;
+                const p2 = Math.floor(Math.random() * 9000) + 1000;
+                document.getElementById('out-cel').value = `(${ddd}) 9${p1}-${p2}`;
+            }
+            else if (type === 'cep') {
+                const p1 = Math.floor(Math.random() * 90000) + 10000;
+                const p2 = Math.floor(Math.random() * 900) + 100;
+                document.getElementById('out-cep').value = `${p1}-${p2}`;
+            }
+            else if (type === 'uuid') {
+                document.getElementById('out-uuid').value = crypto.randomUUID();
+            }
+        }
+
+        async function checkMyIP() {
+            const btn = document.getElementById('btn-ip');
+            const res = document.getElementById('res-ip');
+            btn.innerHTML = '<i class="ph ph-spinner animate-spin text-lg"></i> Buscando...';
+            btn.disabled = true;
+
+            try {
+                // Utilizando ipwho.is que é mais resiliente a bloqueios e já retorna a bandeira
+                const response = await fetch('https://ipwho.is/');
+                const data = await response.json();
+
+                if(data.success) {
+                    document.getElementById('ip-address').textContent = data.ip;
+                    document.getElementById('ip-address-val').value = data.ip;
+                    document.getElementById('ip-flag').src = data.flag.img;
+                    document.getElementById('ip-location').textContent = `${data.city}, ${data.region} - ${data.country}`;
+                    document.getElementById('ip-isp').textContent = data.connection.isp;
+                    document.getElementById('ip-timezone').textContent = data.timezone.id;
+                    
+                    res.classList.remove('hidden');
+                    btn.classList.add('hidden'); 
+                } else throw new Error("Falha ao obter IP.");
+            } catch (error) {
+                // Fallback de emergência caso ipwho falhe por algum motivo
+                try {
+                    const fbRes = await fetch('https://api.ipify.org?format=json');
+                    const fbData = await fbRes.json();
+                    document.getElementById('ip-address').textContent = fbData.ip;
+                    document.getElementById('ip-address-val').value = fbData.ip;
+                    document.getElementById('ip-flag').src = "https://cdn-icons-png.flaticon.com/512/814/814513.png"; // Icone generico globo
+                    document.getElementById('ip-location').textContent = "Localização restrita pelo provedor";
+                    document.getElementById('ip-isp').textContent = "Desconhecido";
+                    document.getElementById('ip-timezone').textContent = "Desconhecido";
+                    res.classList.remove('hidden');
+                    btn.classList.add('hidden'); 
+                } catch(e) {
+                    showToast("Por favor desative bloqueadores de rastreio para ver o IP.", true);
+                    btn.innerHTML = '<i class="ph ph-radar text-lg"></i> Tentar Novamente';
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function generatePassword() {
+            const len = document.getElementById('pass-len').value;
+            const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~|}{[]:;?><,./-=";
+            let pass = "";
+            for (let i = 0; i < len; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            document.getElementById('out-pass').value = pass;
+        }
+
+        function maskCNPJ(el) {
+            let v = el.value.replace(/\D/g, '');
+            if (v.length <= 14) {
+                v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+                v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+                v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+                v = v.replace(/(\d{4})(\d)/, '$1-$2');
+            }
+            el.value = v;
+        }
+
+        async function searchCNPJ() {
+            const input = document.getElementById('in-cnpj-search').value.replace(/\D/g, '');
+            if(input.length !== 14) return showToast('O CNPJ deve conter 14 dígitos válidos.', true);
+
+            const btn = document.getElementById('btn-cnpj');
+            const resCard = document.getElementById('res-cnpj');
+            btn.innerHTML = '<i class="ph ph-spinner animate-spin text-lg"></i>';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${input}`);
+                const data = await response.json();
+
+                if(response.ok) {
+                    document.getElementById('cnpj-razao').textContent = data.razao_social;
+                    document.getElementById('cnpj-fantasia').textContent = data.nome_fantasia || "Sem Nome Fantasia";
+                    document.getElementById('cnpj-cnae').textContent = `${data.cnae_fiscal} - ${data.cnae_fiscal_descricao}`;
+                    document.getElementById('cnpj-abertura').textContent = data.data_inicio_atividade.split('-').reverse().join('/');
+                    document.getElementById('cnpj-endereco').textContent = `${data.logradouro}, ${data.numero} ${data.complemento ? ' - '+data.complemento : ''} - ${data.bairro}, ${data.municipio} - ${data.uf} (CEP: ${data.cep})`;
+                    
+                    const badge = document.getElementById('cnpj-status');
+                    if(data.descricao_situacao_cadastral === "ATIVA") {
+                        badge.textContent = "ATIVA";
+                        badge.className = "static md:absolute top-4 right-4 px-3 py-1 rounded text-[9px] md:text-[10px] font-bold border border-green-500 text-green-400 bg-green-500/10 inline-block mb-3 md:mb-0";
+                    } else {
+                        badge.textContent = data.descricao_situacao_cadastral;
+                        badge.className = "static md:absolute top-4 right-4 px-3 py-1 rounded text-[9px] md:text-[10px] font-bold border border-red-500 text-red-400 bg-red-500/10 inline-block mb-3 md:mb-0";
+                    }
+                    resCard.classList.remove('hidden');
+                } else throw new Error(data.message || 'CNPJ não encontrado.');
+            } catch (error) {
+                resCard.classList.add('hidden');
+                showToast(error.message, true);
+            } finally {
+                btn.innerHTML = '<i class="ph ph-magnifying-glass text-lg"></i> Buscar';
+                btn.disabled = false;
+            }
+        }
+
+        function formatJSON() {
+            const input = document.getElementById('in-json').value;
+            const out = document.getElementById('out-json');
+            if(!input.trim()) return out.value = "";
+            try {
+                out.value = JSON.stringify(JSON.parse(input), null, 4);
+                out.classList.replace('text-red-400', 'text-primary');
+            } catch (e) {
+                out.classList.replace('text-primary', 'text-red-400');
+                out.value = "❌ Erro JSON:\n" + e.message;
+            }
+        }
+
+        function decodeJWT() {
+            const token = document.getElementById('in-jwt').value.trim();
+            const outHeader = document.getElementById('out-jwt-header');
+            const outPayload = document.getElementById('out-jwt-payload');
+            
+            if(!token) { outHeader.value = ""; outPayload.value = ""; return; }
+            
+            try {
+                const parts = token.split('.');
+                if(parts.length < 2) throw new Error("Formato inválido.");
+                
+                const jsonHeader = decodeURIComponent(atob(parts[0].replace(/-/g, '+').replace(/_/g, '/')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+                outHeader.value = JSON.stringify(JSON.parse(jsonHeader), null, 4);
+                
+                const jsonPayload = decodeURIComponent(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+                outPayload.value = JSON.stringify(JSON.parse(jsonPayload), null, 4);
+                
+                outPayload.classList.remove('text-red-400'); outHeader.classList.remove('text-red-400');
+            } catch (e) {
+                outHeader.value = "Erro no Header.";
+                outPayload.value = "❌ Erro:\n" + e.message;
+                outPayload.classList.add('text-red-400'); outHeader.classList.add('text-red-400');
+            }
+        }
+
+        function processStr(type, action) {
+            let input = document.getElementById(`in-${type}`).value;
+            const out = document.getElementById(`out-${type}`);
+            if(!input) return out.value = "";
+            
+            try {
+                if(type === 'base64') {
+                    if (action === 'decode') {
+                        let sanitizedInput = input;
+                        if (input.includes('base64,')) {
+                            sanitizedInput = input.split('base64,')[1];
+                        }
+                        sanitizedInput = sanitizedInput.replace(/[^A-Za-z0-9+/=]/g, '');
+
+                        if (sanitizedInput.startsWith('JVBERi') || 
+                            sanitizedInput.startsWith('iVBORw') || 
+                            sanitizedInput.startsWith('/9j/')   || 
+                            sanitizedInput.startsWith('UEsDBB'))   
+                        {
+                            out.value = "⚠️ ALERTA: ARQUIVO BINÁRIO DETECTADO.\n\nEste código Base64 representa um arquivo (PDF, Imagem, ZIP, etc) e não um texto comum.\n\n👉 Por favor, utilize o botão 'Baixar como Arquivo' logo abaixo para extrair seu documento corretamente.";
+                            out.classList.add('text-yellow-400');
+                            out.classList.remove('text-primary', 'text-red-400');
+                            showToast("Arquivo detectado! Use o botão de Download.", "warn", 5000);
+                            return;
+                        }
+
+                        out.value = decodeURIComponent(atob(sanitizedInput).split('').map(function(c) {
+                            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                        }).join(''));
+                    } else {
+                        out.value = btoa(encodeURIComponent(input).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+                            return String.fromCharCode('0x' + p1);
+                        }));
+                    }
+                } else if (type === 'url') {
+                    if (action === 'encode') {
+                        out.value = encodeURIComponent(input);
+                    } else {
+                        try {
+                            out.value = decodeURIComponent(input.replace(/\+/g, '%20'));
+                        } catch(e) {
+                            out.value = unescape(input.replace(/\+/g, ' '));
+                        }
+                    }
+                }
+                out.classList.remove('text-red-400', 'text-yellow-400');
+                out.classList.add('text-primary');
+            } catch (e) {
+                out.classList.add('text-red-400');
+                out.classList.remove('text-primary', 'text-yellow-400');
+                out.value = "❌ Erro na conversão. O formato pode estar inválido.";
+            }
+        }
+
+        function downloadBase64File() {
+            let base64 = document.getElementById('in-base64').value.trim();
+            if (!base64) return showToast("Insira o código Base64 primeiro.", true);
+
+            let mime = "application/octet-stream";
+            let ext = ".bin";
+
+            if (base64.startsWith('data:')) {
+                const parts = base64.split(',');
+                if(parts.length > 1) {
+                    mime = parts[0].match(/:(.*?);/)[1];
+                    base64 = parts[1].replace(/[^A-Za-z0-9+/=]/g, ''); 
+                    ext = "." + mime.split('/')[1];
+                }
+            } else {
+                base64 = base64.replace(/[^A-Za-z0-9+/=]/g, ''); 
+
+                if (base64.startsWith('JVBERi')) { mime = 'application/pdf'; ext = '.pdf'; }
+                else if (base64.startsWith('iVBORw')) { mime = 'image/png'; ext = '.png'; }
+                else if (base64.startsWith('/9j/')) { mime = 'image/jpeg'; ext = '.jpg'; }
+                else if (base64.startsWith('UEsDBB')) { mime = 'application/zip'; ext = '.zip'; }
+            }
+
+            try {
+                const byteCharacters = atob(base64);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], {type: mime});
+                
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = "arquivo_decodificado" + ext;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showToast(`Download de ${ext} iniciado!`);
+                const out = document.getElementById('out-base64');
+                out.value = "✅ Arquivo extraído e baixado com sucesso.";
+                out.classList.replace('text-yellow-400', 'text-primary');
+            } catch(e) {
+                showToast("Base64 inválido para conversão de arquivo.", true);
+            }
+        }
+
+        async function getCryptoHash(algo, data) {
+            const hashBuffer = await crypto.subtle.digest(algo, data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function generateHashes() {
+            const text = document.getElementById('in-hash').value;
+            const out1 = document.getElementById('out-hash-1');
+            const out256 = document.getElementById('out-hash-256');
+            const out512 = document.getElementById('out-hash-512');
+
+            if(!text) {
+                out1.value = ""; out256.value = ""; out512.value = "";
+                return;
+            }
+
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text);
+
+            out1.value = await getCryptoHash('SHA-1', data);
+            out256.value = await getCryptoHash('SHA-256', data);
+            out512.value = await getCryptoHash('SHA-512', data);
+        }
+
+        async function compareHash() {
+            const text = document.getElementById('in-hash-compare-text').value;
+            const targetHash = document.getElementById('in-hash-compare-hash').value.trim().toLowerCase();
+            const resEl = document.getElementById('hash-compare-result');
+            
+            if(!text || !targetHash) {
+                resEl.innerHTML = "Aguardando dados para validação...";
+                return;
+            }
+
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text);
+            
+            const sha1 = await getCryptoHash('SHA-1', data);
+            const sha256 = await getCryptoHash('SHA-256', data);
+            const sha512 = await getCryptoHash('SHA-512', data);
+
+            if(targetHash === sha1) {
+                resEl.innerHTML = `<span class="text-green-400 font-bold flex items-center justify-center gap-2 w-full"><i class="ph ph-check-circle text-lg"></i> Bate com SHA-1</span>`;
+            } else if(targetHash === sha256) {
+                resEl.innerHTML = `<span class="text-green-400 font-bold flex items-center justify-center gap-2 w-full"><i class="ph ph-check-circle text-lg"></i> Bate com SHA-256</span>`;
+            } else if(targetHash === sha512) {
+                resEl.innerHTML = `<span class="text-green-400 font-bold flex items-center justify-center gap-2 w-full"><i class="ph ph-check-circle text-lg"></i> Bate com SHA-512</span>`;
+            } else {
+                resEl.innerHTML = `<span class="text-red-400 font-bold flex items-center justify-center gap-2 w-full"><i class="ph ph-x-circle text-lg"></i> O texto não corresponde ao Hash</span>`;
+            }
+        }
+
+        function hexToRgb(hex) {
+            let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : null;
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1);
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255, g /= 255, b /= 255;
+            let max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+            if(max == min){ h = s = 0; }
+            else {
+                let d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch(max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+        }
+
+        function hslToRgb(h, s, l){
+            s /= 100;
+            l /= 100;
+            const k = n => (n + h / 30) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            return {r: Math.round(255 * f(0)), g: Math.round(255 * f(8)), b: Math.round(255 * f(4))};
+        }
+
+        function updateColors(value, source) {
+            let hex = "#8b5cf6"; 
+            try {
+                if (source === 'hex' || source === 'picker') {
+                    hex = value.startsWith('#') ? value : '#' + value;
+                    if(!/^#[0-9A-F]{6}$/i.test(hex)) return;
+                } else if (source === 'rgb') {
+                    const match = value.match(/\d+/g);
+                    if(match && match.length >= 3) {
+                        hex = rgbToHex(parseInt(match[0]), parseInt(match[1]), parseInt(match[2]));
+                    } else return;
+                } else if (source === 'hsl') {
+                    const match = value.match(/\d+/g);
+                    if(match && match.length >= 3) {
+                        const rgb = hslToRgb(parseInt(match[0]), parseInt(match[1]), parseInt(match[2]));
+                        hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+                    } else return;
+                }
+
+                document.getElementById('color-preview-bg').style.backgroundColor = hex;
+                document.getElementById('color-preview-circle').style.backgroundColor = hex;
+                
+                const rgb = hexToRgb(hex);
+                const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+
+                if(source !== 'picker') document.getElementById('color-picker').value = hex;
+                if(source !== 'hex') document.getElementById('in-color-hex').value = hex;
+                if(source !== 'rgb') document.getElementById('in-color-rgb').value = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+                if(source !== 'hsl') document.getElementById('in-color-hsl').value = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+                
+            } catch(e) {}
+        }
+
+        function updateCurrentTimeUI() {
+            const now = new Date();
+            const elUnix = document.getElementById('time-current-unix');
+            const elMs = document.getElementById('time-current-ms');
+            if(elUnix && elMs) {
+                elUnix.textContent = Math.floor(now.getTime() / 1000);
+                elMs.textContent = now.getTime();
+            }
+        }
+
+        function convertTsToDate() {
+            const input = document.getElementById('in-ts').value;
+            if(!input) {
+                document.getElementById('out-ts-local').textContent = '...';
+                document.getElementById('out-ts-utc').textContent = '...';
+                return;
+            }
+            try {
+                let ms = parseInt(input);
+                if (input.length <= 10) ms *= 1000; 
+                const date = new Date(ms);
+                if(isNaN(date.getTime())) throw new Error();
+                
+                document.getElementById('out-ts-local').textContent = date.toLocaleString('pt-BR');
+                document.getElementById('out-ts-utc').textContent = date.toUTCString();
+            } catch (e) {
+                document.getElementById('out-ts-local').textContent = 'Inválido';
+                document.getElementById('out-ts-utc').textContent = 'Inválido';
+            }
+        }
+
+        function convertDateToTs() {
+            const input = document.getElementById('in-date').value;
+            if(!input) {
+                document.getElementById('out-date-sec').textContent = '...';
+                document.getElementById('out-date-ms').textContent = '...';
+                return;
+            }
+            try {
+                const date = new Date(input);
+                document.getElementById('out-date-ms').textContent = date.getTime();
+                document.getElementById('out-date-sec').textContent = Math.floor(date.getTime() / 1000);
+            } catch (e) {
+                document.getElementById('out-date-sec').textContent = 'Erro';
+                document.getElementById('out-date-ms').textContent = 'Erro';
+            }
+        }
+
+        function testRegex() {
+            const patternStr = document.getElementById('in-regex-pattern').value;
+            const flagsStr = document.getElementById('in-regex-flags').value;
+            const textStr = document.getElementById('in-regex-text').value;
+            const outHigh = document.getElementById('out-regex-high');
+            const errorMsg = document.getElementById('regex-error');
+            const countBadge = document.getElementById('regex-count');
+
+            if(!patternStr) {
+                outHigh.innerHTML = textStr || 'Aguardando...';
+                errorMsg.classList.add('hidden');
+                countBadge.textContent = '0 Matches';
+                return;
+            }
+
+            try {
+                const re = new RegExp(patternStr, flagsStr);
+                errorMsg.classList.add('hidden');
+                
+                if(!textStr) {
+                    outHigh.innerHTML = '';
+                    countBadge.textContent = '0 Matches';
+                    return;
+                }
+
+                let matchCount = 0;
+                
+                const highlighted = textStr.replace(re, (match) => {
+                    matchCount++;
+                    const safeMatch = match.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    return `<mark>${safeMatch}</mark>`;
+                });
+                
+                outHigh.innerHTML = highlighted;
+                countBadge.textContent = `${matchCount} Matches`;
+
+            } catch (e) {
+                errorMsg.classList.remove('hidden');
+                outHigh.innerHTML = textStr.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                countBadge.textContent = 'Erro Syntax';
+            }
+        }
+
+        function transformText() {
+            const t = document.getElementById('in-string').value;
+            
+            document.getElementById('str-len').textContent = t.length;
+            document.getElementById('str-words').textContent = t.trim() ? t.trim().split(/\s+/).length : 0;
+            document.getElementById('str-bytes').textContent = new Blob([t]).size;
+
+            if(!t) {
+                document.getElementById('out-str-camel').value = '';
+                document.getElementById('out-str-snake').value = '';
+                document.getElementById('out-str-kebab').value = '';
+                document.getElementById('out-str-pascal').value = '';
+                document.getElementById('out-str-const').value = '';
+                document.getElementById('out-str-upper').value = '';
+                document.getElementById('out-str-lower').value = '';
+                return;
+            }
+
+            const words = t.replace(/[^a-zA-Z0-9\u00C0-\u024F]/g, " ").split(/\s+/).filter(w => w.length > 0);
+            
+            const toCamel = words.map((w, i) => i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join('');
+            const toSnake = words.map(w => w.toLowerCase()).join('_');
+            const toKebab = words.map(w => w.toLowerCase()).join('-');
+            const toPascal = words.map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join('');
+            const toConst = words.map(w => w.toUpperCase()).join('_');
+
+            document.getElementById('out-str-camel').value = toCamel;
+            document.getElementById('out-str-snake').value = toSnake;
+            document.getElementById('out-str-kebab').value = toKebab;
+            document.getElementById('out-str-pascal').value = toPascal;
+            document.getElementById('out-str-const').value = toConst;
+            document.getElementById('out-str-upper').value = t.toUpperCase();
+            document.getElementById('out-str-lower').value = t.toLowerCase();
+        }
+
+        // Alterado de window.onload para DOMContentLoaded para evitar pulos de layout ao dar F5
+        document.addEventListener('DOMContentLoaded', () => {
+            applyStoredPreferences();
+            
+            const activeTab = localStorage.getItem('devhub-active-tab') || 'home';
+            const navElement = document.getElementById('nav-' + activeTab);
+            if(navElement) {
+                showSection(activeTab, navElement);
+            } else {
+                showSection('home', document.getElementById('nav-home'));
+            }
+
+            generateMock('cpf'); generateMock('cnpj'); generateMock('rg'); 
+            generateMock('cel'); generateMock('cep'); generateMock('uuid'); 
+            generatePassword();
+        });
+    </script>
+</body>
+</html>
