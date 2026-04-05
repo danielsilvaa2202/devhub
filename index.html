@@ -163,6 +163,24 @@
             box-shadow: 0 0 5px var(--primary-glow);
         }
     </style>
+
+    <script>
+        (function() {
+            const storedTheme = localStorage.getItem('devhub-theme');
+            if (storedTheme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+            const hex = localStorage.getItem('devhub-neonColor');
+            const glow = localStorage.getItem('devhub-neonGlow');
+            if (hex && glow) {
+                const root = document.documentElement;
+                root.style.setProperty('--primary', hex);
+                root.style.setProperty('--primary-glow', glow);
+                root.style.setProperty('--primary-hover', hex + 'dd');
+                root.style.setProperty('--primary-bg', hex + '25');
+            }
+        })();
+    </script>
 </head>
 <body class="h-screen w-screen overflow-hidden relative">
 
@@ -223,7 +241,7 @@
                 <div class="flex justify-between items-start">
                     
                     <div class="flex items-center gap-3 cursor-pointer" onclick="showSection('home', document.getElementById('nav-home'))">
-                        <img src="logo.png" alt="Logo DevHub" class="w-9 h-9 rounded-lg shadow-primary object-contain transition-transform hover:scale-105 bg-white/10 p-1">
+                        <img src="./logo.png" alt="Logo DevHub" class="w-9 h-9 rounded-lg shadow-primary object-contain transition-transform hover:scale-105 bg-white/10 p-1" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2950/2950682.png'">
                         
                         <div>
                             <h1 class="text-xl font-bold tracking-wide">Dev<span class="text-primary transition-colors">Hub</span></h1>
@@ -324,7 +342,7 @@
                     <button onclick="toggleSidebar()" class="p-2 rounded-lg glass-inner hover:bg-[var(--border-glass)] transition text-main-color">
                         <i class="ph ph-list text-2xl"></i>
                     </button>
-                    <img src="logo.png" alt="Logo DevHub" class="w-8 h-8 rounded-lg object-contain bg-white/10 p-0.5">
+                    <img src="./logo.png" alt="Logo DevHub" class="w-8 h-8 rounded-lg object-contain bg-white/10 p-0.5" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2950/2950682.png'">
                     <h1 class="text-lg font-bold tracking-wide">Dev<span class="text-primary transition-colors">Hub</span></h1>
                 </div>
                 <button onclick="toggleTheme()" class="p-2 rounded-lg glass-inner hover:bg-[var(--border-glass)] transition" title="Mudar Tema">
@@ -1057,21 +1075,14 @@
 
     <script>
         let isDark = true;
-        let timeUpdaterInterval = null; // Guarda a referência do relógio em tempo real
+        let timeUpdaterInterval = null; 
         
         function applyStoredPreferences() {
             const storedTheme = localStorage.getItem('devhub-theme');
-            const storedColor = localStorage.getItem('devhub-neonColor');
-            const storedGlow = localStorage.getItem('devhub-neonGlow');
-
             if (storedTheme === 'light') {
                 isDark = false;
-                document.documentElement.setAttribute('data-theme', 'light');
                 document.getElementById('theme-icon').className = 'ph ph-sun text-lg text-primary';
                 document.getElementById('theme-icon-mobile').className = 'ph ph-sun text-lg text-primary';
-            }
-            if (storedColor && storedGlow) {
-                changeColor(storedColor, storedGlow, false); 
             }
         }
 
@@ -1112,15 +1123,19 @@
             }
         }
 
-        function showSection(sectionId, btnElement) {
+        // Adicionado: isInitialLoad previne a animação "slide up" na primeira vez, acabando com o bug do F5
+        function showSection(sectionId, btnElement, isInitialLoad = false) {
             document.querySelectorAll('.tool-section').forEach(sec => {
                 sec.classList.add('hidden');
                 sec.classList.remove('animate-section');
             });
             const target = document.getElementById('sec-' + sectionId);
             target.classList.remove('hidden');
-            void target.offsetWidth; // Reflow
-            target.classList.add('animate-section');
+            
+            if (!isInitialLoad) {
+                void target.offsetWidth; // Força o reflow do navegador
+                target.classList.add('animate-section'); // Só anima se for um clique normal do usuário
+            }
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.classList.remove('active', 'border-primary');
@@ -1133,7 +1148,6 @@
             
             localStorage.setItem('devhub-active-tab', sectionId);
 
-            // Gerenciamento do relógio em tempo real
             if (timeUpdaterInterval) {
                 clearInterval(timeUpdaterInterval);
                 timeUpdaterInterval = null;
@@ -1144,7 +1158,7 @@
                 timeUpdaterInterval = setInterval(updateCurrentTimeUI, 1000);
             }
 
-            if (window.innerWidth < 1024) {
+            if (window.innerWidth < 1024 && !isInitialLoad) {
                 const sidebar = document.getElementById('sidebar');
                 if (!sidebar.classList.contains('-translate-x-[110%]')) {
                     toggleSidebar();
@@ -1341,7 +1355,6 @@
             btn.disabled = true;
 
             try {
-                // Utilizando ipwho.is que é mais resiliente a bloqueios e já retorna a bandeira
                 const response = await fetch('https://ipwho.is/');
                 const data = await response.json();
 
@@ -1357,13 +1370,12 @@
                     btn.classList.add('hidden'); 
                 } else throw new Error("Falha ao obter IP.");
             } catch (error) {
-                // Fallback de emergência caso ipwho falhe por algum motivo
                 try {
                     const fbRes = await fetch('https://api.ipify.org?format=json');
                     const fbData = await fbRes.json();
                     document.getElementById('ip-address').textContent = fbData.ip;
                     document.getElementById('ip-address-val').value = fbData.ip;
-                    document.getElementById('ip-flag').src = "https://cdn-icons-png.flaticon.com/512/814/814513.png"; // Icone generico globo
+                    document.getElementById('ip-flag').src = "https://cdn-icons-png.flaticon.com/512/814/814513.png"; 
                     document.getElementById('ip-location').textContent = "Localização restrita pelo provedor";
                     document.getElementById('ip-isp').textContent = "Desconhecido";
                     document.getElementById('ip-timezone').textContent = "Desconhecido";
@@ -1824,22 +1836,20 @@
             document.getElementById('out-str-lower').value = t.toLowerCase();
         }
 
-        // Alterado de window.onload para DOMContentLoaded para evitar pulos de layout ao dar F5
-        document.addEventListener('DOMContentLoaded', () => {
-            applyStoredPreferences();
-            
-            const activeTab = localStorage.getItem('devhub-active-tab') || 'home';
-            const navElement = document.getElementById('nav-' + activeTab);
-            if(navElement) {
-                showSection(activeTab, navElement);
-            } else {
-                showSection('home', document.getElementById('nav-home'));
-            }
+        applyStoredPreferences();
+        
+        const activeTab = localStorage.getItem('devhub-active-tab') || 'home';
+        const navElement = document.getElementById('nav-' + activeTab);
+        if(navElement) {
+            showSection(activeTab, navElement, true);
+        } else {
+            showSection('home', document.getElementById('nav-home'), true);
+        }
 
-            generateMock('cpf'); generateMock('cnpj'); generateMock('rg'); 
-            generateMock('cel'); generateMock('cep'); generateMock('uuid'); 
-            generatePassword();
-        });
+        generateMock('cpf'); generateMock('cnpj'); generateMock('rg'); 
+        generateMock('cel'); generateMock('cep'); generateMock('uuid'); 
+        generatePassword();
+
     </script>
 </body>
 </html>
